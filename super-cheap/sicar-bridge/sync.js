@@ -7,6 +7,9 @@
      node sync.js 2026-05-28              Sincroniza MySQL para una fecha.
      node sync.js --inventario-only       Sincroniza solo aumentos de inventario.
      node sync.js --existencias-negativas-only  Sincroniza solo existencias negativas.
+     node sync.js --existencias-only      Manda solo la foto completa de existencias.
+     node sync.js --existencias-only --forzar-existencias   ...aunque no haya cambiado.
+     node sync.js --sin-existencias       No manda la foto de existencias.
      node sync.js --excel ventas.xlsx     Importa Excel/CSV exportado de SICAR.
      node sync.js --excel ventas.xlsx --dry-run
 
@@ -25,6 +28,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const mysql = require('mysql2/promise');
+const existenciasCompletas = require('./existencias');
 
 const DEFAULT_SITE = 'https://supercheapp.netlify.app';
 const LOG_DIR = path.join(__dirname, 'logs');
@@ -134,6 +138,9 @@ function leerArgs(argv) {
     existenciasNegativas: true,
     existenciasNegativasOnly: false,
     salesOnly: false,
+    existencias: true,
+    existenciasOnly: false,
+    forzarExistencias: false,
   };
   while (args.length) {
     const a = args.shift();
@@ -150,6 +157,17 @@ function leerArgs(argv) {
       out.salesOnly = true;
       out.inventario = false;
       out.existenciasNegativas = false;
+      out.existencias = false;
+    } else if (a === '--sin-existencias' || a === '--no-stock') {
+      out.existencias = false;
+    } else if (a === '--existencias-only' || a === '--stock-only') {
+      out.existenciasOnly = true;
+      out.existencias = true;
+      out.inventarioOnly = true;
+      out.inventario = false;
+      out.existenciasNegativas = false;
+    } else if (a === '--forzar-existencias') {
+      out.forzarExistencias = true;
     } else if (a === '--inventario-only' || a === '--inventory-only') {
       out.inventarioOnly = true;
       out.inventario = true;
@@ -1133,6 +1151,20 @@ async function ejecutarBackfillInventarioSiAplica(cfg) {
   return true;
 }
 
+// Foto completa de existencias: solo en la corrida de HOY (el daemon tambien corre
+// fechas pasadas) y nunca hace fallar la sincronizacion de ventas.
+async function pasoExistencias(cfg, args) {
+  if (!args.existencias || args.modo === 'excel') return;
+  if (args.fecha !== hoyISO() && !args.existenciasOnly) return;
+  await existenciasCompletas.sincronizar({
+    cfg,
+    mysql,
+    log,
+    dryRun: args.dryRun,
+    forzar: args.forzarExistencias,
+  });
+}
+
 async function main() {
   log('====================================');
   log('SUPER CHEAP - Sincronizacion SICAR');
@@ -1161,7 +1193,8 @@ async function main() {
   }
 
   try {
-    if (await ejecutarBackfillInventarioSiAplica(cfg)) {
+    if (!args.existenciasOnly && await ejecutarBackfillInventarioSiAplica(cfg)) {
+      await pasoExistencias(cfg, args);
       log('Backfill atendido en esta ejecucion; se omite sincronizacion normal para no tocar ventas.');
       log('Sincronizacion terminada correctamente.');
       return;
@@ -1198,6 +1231,8 @@ async function main() {
       }
     }
 
+    await pasoExistencias(cfg, args);
+
     log('Sincronizacion terminada correctamente.');
   } catch (e) {
     fail(e.message || String(e));
@@ -1210,6 +1245,7 @@ if (require.main === module) {
 
 module.exports = {
   leerArgs,
+  pasoExistencias,
   leerDesdeExcel,
   leerInventarioDesdeMysql,
   leerExistenciasNegativasDesdeMysql,

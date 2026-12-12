@@ -24,3 +24,150 @@
     Referrer-Policy           = "strict-origin-when-cross-origin"
     Permissions-Policy        = "camera=(self), microphone=(), geolocation=()"
     Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+
+# ---------------------------------------------------------------------------
+# El sitio publica la carpeta completa (publish = "."), así que se bloquean las
+# rutas que no son para el navegador: código del puente SICAR, operación,
+# pruebas, funciones y documentos internos. Nada de esto lo carga el panel.
+# Pedido sugerido sí se publica en /pedido-sugerido/.
+# ---------------------------------------------------------------------------
+[[redirects]]
+  from = "/sicar-bridge/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/ops/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/pruebas/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/node_modules/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/app-v2/src/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/pedido-sugerido/pruebas/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/pedido-sugerido/fase2/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/HANDOFF.md"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/README.md"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/BUILD_STATUS.md"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/CONTRACT.md"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/CONTINUIDAD-SUPER-CHEAP-2026-06-08.md"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/DESIGN_SPEC_2026_PANEL_OPERATIVO.md"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/OPERACION-SICAR-HARNESS.md"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/PLAN-TEAMVIEWER-SICAR.md"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/bigquery-setup.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/bigquery-migracion-v2.sql"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/package.json"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/package-lock.json"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/.env.example"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/netlify.toml"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/.gitignore"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/app-v2/package.json"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/app-v2/package-lock.json"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/pedido-sugerido/package.json"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/pedido-sugerido/README.md"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/assets/README.md"
+  to = "/404.html"
+  status = 404
+  force = true

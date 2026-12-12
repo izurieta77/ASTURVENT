@@ -1,0 +1,13 @@
+{
+  "name": "pedido-sugerido",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pedido sugerido para Super Cheap Market a partir de los reportes de SICAR. Corre en el navegador, sin servidor.",
+  "scripts": {
+    "test": "node --test",
+    "prueba:navegador": "node pruebas/navegador/verificar.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

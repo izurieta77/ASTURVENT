@@ -8,3 +8,4 @@ sicar-bridge/imports/
 *.log
 # Bitácora con secretos/claves: NO subir a git.
 CONVERSACION-SUPER-CHEAP.txt
+sicar-bridge/existencias-state.json

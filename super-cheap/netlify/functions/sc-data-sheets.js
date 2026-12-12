@@ -4,6 +4,8 @@ const gcs = require('./_gcs');
 const store = require('./_sheets_store');
 const ventasIngest = require('./_ventas_ingest');
 const { createReadCache, resolvePlanComprasDesde } = require('./_cost_controls');
+const existenciasStore = require('./_existencias_store');
+const { armarDatosPedido } = require('./_pedido_sicar');
 
 const TABLAS_LISTA = ['ventas', 'ventas_articulos', 'compras', 'gastos', 'nomina'];
 const TABLAS_INSERTAR = ['compras', 'gastos', 'nomina'];
@@ -751,6 +753,18 @@ async function eliminarInventarioSicar(cors, body) {
   return json(200, cors, { ok: true, eliminados: compras.length, storage: 'sheets' });
 }
 
+// GET action=pedido_sicar
+// Existencias actuales + piezas vendidas en 7 y 15 dias, por articulo, para la app
+// "Pedido sugerido". Todo viene de lo que el puente SICAR ya sube; nada se escribe.
+async function pedidoSicar(cors) {
+  const [all, foto] = await Promise.all([store.readAll(), existenciasStore.leerFoto()]);
+  return json(200, cors, armarDatosPedido({
+    ventasArticulos: all.ventas_articulos || [],
+    foto,
+    hoy: hoyISO(),
+  }));
+}
+
 async function handler(event) {
   const cors = corsHeaders(event);
   if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers: cors, body: '' };
@@ -770,6 +784,7 @@ async function handler(event) {
       if (action === 'resumen_ajuste_inventario_olvidado') return await resumenAjusteInventarioOlvidado(cors, q);
       if (action === 'analitica') return await analitica(cors, q);
       if (action === 'alertas') return await alertas(cors);
+      if (action === 'pedido_sicar') return await pedidoSicar(cors);
       if (action === 'foto') {
         const url = await gcs.firmarUrl(String(q.ref || ''), 60);
         return json(url ? 200 : 404, cors, url ? { ok: true, url } : { ok: false, error: 'Foto no disponible' });

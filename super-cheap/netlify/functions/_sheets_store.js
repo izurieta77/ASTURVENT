@@ -275,5 +275,10 @@ module.exports = {
   between,
   insertVentasNormalizadas,
   insertComprasDedupe,
+  // Utilidades de bajo nivel para otros almacenes en la misma hoja (p. ej. existencias).
+  request,
+  spreadsheetId,
+  columnLetter,
+  SHEETS_API,
   _test: { parseSheet, rowValues, toNumber, toBool, selectNewSalesRows },
 };

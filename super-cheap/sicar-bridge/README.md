@@ -123,6 +123,32 @@ node sync.js --existencias-negativas-only --dry-run
 node sync.js --existencias-negativas-only
 ```
 
+### Existencias completas (para Pedido sugerido)
+
+Además de las ventas, `sync.js` manda la **foto completa de existencias** de SICAR
+(`existencias.js`): existencia, mínimo, máximo, factor, precio de compra y departamento
+de cada artículo activo de inventario. Solo hace `SELECT`; si la consulta no es de solo
+lectura, no corre. La manda cuando algo cambió y, aunque no cambie, una vez por hora. La
+recibe `sc-existencias-ingest` y la usa la app `/pedido-sugerido/`.
+
+Corre sola en el ciclo de cada 5 minutos del `daemon.js` (solo en la pasada de hoy). Para
+probarla a mano:
+
+```
+node sync.js --existencias-only --dry-run
+node sync.js --existencias-only
+```
+
+- `--sin-existencias` la apaga en una corrida; `"existenciasCompletas": false` en
+  `config.json` la apaga siempre.
+- `--forzar-existencias` manda la foto aunque no haya cambiado, y aunque traiga muchos
+  menos artículos que la anterior (el servidor rechaza esa caída si no se fuerza).
+- `sqlExistencias` en `config.json` reemplaza la consulta si tu SICAR usa otras columnas.
+  Debe devolver `clave`, `descripcion`, `existencia` y, si se puede, `inv_min`, `inv_max`,
+  `factor`, `precio_compra`, `pre_compra_prom`, `categoria`, `clave_alterna`, `art_id`.
+- La huella de la última foto enviada queda en `existencias-state.json` (bórralo para
+  forzar el envío).
+
 ## PLAN B — Importar Excel de SICAR
 
 Si todavía no podemos crear un usuario MySQL de solo lectura, o si la tienda está

@@ -237,6 +237,7 @@ exports.handler = async (event) => {
       if (action === 'resumen_ajuste_inventario_olvidado') return await resumenAjusteInventarioOlvidado(cors, q);
       if (action === 'analitica') return await analitica(cors, q);
       if (action === 'alertas')   return await alertas(cors, q);
+      if (action === 'pedido_sicar') return json(501, cors, { ok: false, error: 'pedido_sicar requiere SC_STORAGE=sheets (las existencias completas se guardan en Google Sheets).' });
       if (action === 'foto') {
         // Devuelve un enlace firmado temporal para ver una foto privada (gs://...).
         const url = await gcs.firmarUrl(String(q.ref || ''), 60);
