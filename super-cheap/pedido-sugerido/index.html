@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1020">
+  <title>Pedido sugerido · Super Cheap Market</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="marca">
+      <span class="marca-logo" aria-hidden="true">SC</span>
+      <span class="marca-texto"><strong>Pedido sugerido</strong><small>Super Cheap Market</small></span>
+    </div>
+    <nav class="pestanas" aria-label="Secciones">
+      <button type="button" class="pestana" data-vista="pedido" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 5H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="M9 11h6M9 15h4"/></svg>
+        <span>Pedido</span>
+      </button>
+      <button type="button" class="pestana" data-vista="revision">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8.5 10.5l2.5 2.5 4.5-4.5"/></svg>
+        <span>Me piden</span>
+      </button>
+      <button type="button" class="pestana" data-vista="datos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 14v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
+        <span>Datos</span>
+      </button>
+      <button type="button" class="pestana" data-vista="regla">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M8.5 8h7M8.5 12.5h7M8.5 16.5h7"/></svg>
+        <span>Regla</span>
+      </button>
+      <button type="button" class="pestana" data-vista="historial">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+        <span>Historial</span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="contenido">
+
+    <!-- ===================== PEDIDO ===================== -->
+    <section id="vista-pedido" class="vista" aria-labelledby="titulo-pedido">
+      <h1 id="titulo-pedido" class="titulo">Pedido sugerido</h1>
+
+      <div id="pedido-vacio" class="vacio">
+        <div id="vacio-sicar" hidden></div>
+        <div id="vacio-excel">
+          <p class="vacio-titulo">Todavía no hay reportes cargados</p>
+          <p>Carga los tres reportes de SICAR y aquí aparece qué pedir y cuántas piezas.</p>
+          <div class="acciones">
+            <button type="button" class="boton boton-ambar" data-accion="ir" data-valor="datos">Cargar reportes de SICAR</button>
+            <button type="button" class="boton" data-accion="ejemplo">Probar con datos de ejemplo</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pedido-contenido" hidden>
+        <p id="pedido-origen" class="nota"></p>
+        <div id="indicadores" class="indicadores"></div>
+        <div id="pedido-avisos" class="chips"></div>
+
+        <div class="herramientas">
+          <div class="segmentado" role="group" aria-label="Qué artículos mostrar">
+            <button type="button" data-accion="ver-estado" data-valor="pedir">A pedir</button>
+            <button type="button" data-accion="ver-estado" data-valor="no_pedir">No pedir</button>
+            <button type="button" data-accion="ver-estado" data-valor="revisar">Revisar</button>
+            <button type="button" data-accion="ver-estado" data-valor="todos">Todos</button>
+          </div>
+          <label class="campo campo-buscar">
+            <span class="campo-etiqueta">Buscar</span>
+            <input type="search" id="buscar" placeholder="Nombre o clave" autocomplete="off" enterkeyhint="search">
+          </label>
+          <label class="campo" id="campo-proveedor">
+            <span class="campo-etiqueta">Proveedor</span>
+            <select id="filtro-proveedor"></select>
+          </label>
+          <label class="campo" id="campo-departamento">
+            <span class="campo-etiqueta">Departamento</span>
+            <select id="filtro-departamento"></select>
+          </label>
+          <label class="campo">
+            <span class="campo-etiqueta">Semana</span>
+            <select id="filtro-tendencia">
+              <option value="">Todas</option>
+              <option value="arriba">↑ Arriba de lo normal</option>
+              <option value="abajo">↓ Abajo de lo normal</option>
+            </select>
+          </label>
+          <label class="campo">
+            <span class="campo-etiqueta">Ordenar por</span>
+            <select id="orden">
+              <option value="pedir">Más piezas a pedir</option>
+              <option value="descripcion">Nombre</option>
+              <option value="proveedor">Proveedor</option>
+              <option value="importe">Mayor importe</option>
+              <option value="venta">Más vendido</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="acciones">
+          <button type="button" class="boton boton-ambar" data-accion="excel">Exportar a Excel</button>
+          <button type="button" class="boton boton-azul" data-accion="whatsapp">Copiar para WhatsApp</button>
+          <button type="button" class="boton" data-accion="guardar-historial">Guardar en historial</button>
+        </div>
+        <p class="nota">Se exporta lo que hay que pedir con los filtros de proveedor, departamento, semana y búsqueda que tengas puestos.</p>
+
+        <p id="conteo" class="conteo" aria-live="polite"></p>
+        <ol id="lista" class="lista"></ol>
+        <div class="acciones centradas">
+          <button type="button" id="btn-mas" class="boton" data-accion="ver-mas" hidden>Ver más artículos</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== LO QUE ME PIDEN ===================== -->
+    <section id="vista-revision" class="vista" aria-labelledby="titulo-revision" hidden>
+      <h1 id="titulo-revision" class="titulo">Lo que me piden</h1>
+      <p>Pega la lista que te mandaron y se compara renglón por renglón contra la regla.</p>
+      <p class="nota">Un artículo por renglón, con la cantidad antes o después del nombre. También sirve la clave o el código de barras.</p>
+      <label class="campo">
+        <span class="campo-etiqueta">Lista</span>
+        <textarea id="revision-texto" rows="8" spellcheck="false" placeholder="24 tequila blanco&#10;refresco cola 600 x 48&#10;2 cajas de leche entera&#10;7501001 12"></textarea>
+      </label>
+      <div class="acciones">
+        <button type="button" class="boton boton-ambar" data-accion="revisar">Revisar contra la regla</button>
+        <button type="button" class="boton" data-accion="limpiar-revision">Limpiar</button>
+      </div>
+      <div id="revision-resultado"></div>
+    </section>
+
+    <!-- ===================== DATOS ===================== -->
+    <section id="vista-datos" class="vista" aria-labelledby="titulo-datos" hidden>
+      <h1 id="titulo-datos" class="titulo">Datos de SICAR</h1>
+      <div id="origen-sicar" hidden></div>
+      <div id="datos-excel">
+        <p>Carga los tres reportes exportados de SICAR a Excel. Se leen en este navegador: no se suben a ningún lado.</p>
+        <div id="archivos" class="archivos"></div>
+      </div>
+      <div id="datos-avisos"></div>
+      <label class="casilla" id="casilla-faltantes">
+        <input type="checkbox" id="faltantes-cero">
+        <span>Contar con existencia 0 los artículos que vendieron y no vienen en Existencias.
+          <small>Actívalo solo si exportaste Existencias sin los artículos que están en cero.</small></span>
+      </label>
+      <div class="acciones">
+        <button type="button" class="boton boton-ambar" id="btn-ver-pedido" data-accion="ir" data-valor="pedido" hidden>Ver el pedido</button>
+        <button type="button" class="boton" data-accion="ejemplo">Cargar datos de ejemplo</button>
+        <button type="button" class="boton boton-peligro" id="btn-borrar-datos" data-accion="borrar-datos" hidden>Quitar los reportes cargados</button>
+      </div>
+    </section>
+
+    <!-- ===================== REGLA ===================== -->
+    <section id="vista-regla" class="vista" aria-labelledby="titulo-regla" hidden>
+      <h1 id="titulo-regla" class="titulo">La regla</h1>
+      <p class="formula">Pedir = venta de los últimos 7 días + 1 pieza − existencia</p>
+      <ul class="reglas">
+        <li>Si no hubo venta en la semana, <strong>no se pide</strong>.</li>
+        <li>Si la cuenta da 0 o menos, <strong>no se pide</strong>.</li>
+        <li>El pedido va en <strong>piezas exactas</strong>. Las cajas se muestran solo como dato (≈) y no se redondean.</li>
+        <li>No se usan días de entrega, colchón, ni el mínimo o el máximo de SICAR. La única pieza extra es esa 1.</li>
+        <li>La venta de 15 días <strong>no cambia el pedido</strong>. Solo sirve para marcar con flecha si la semana vino 30% o más arriba (↑) o abajo (↓) de lo normal.</li>
+        <li>Lo normal es lo que se vende en 7 días al ritmo de los últimos 15: venta de 15 días × 7 ÷ 15.</li>
+      </ul>
+
+      <h2 class="subtitulo">Ejemplo: tequila blanco</h2>
+      <div id="regla-ejemplo" class="tarjeta"></div>
+
+      <h2 class="subtitulo">Haz la cuenta con tus números</h2>
+      <form id="calculadora" class="tarjeta calculadora" autocomplete="off">
+        <label class="campo"><span class="campo-etiqueta">Existencia</span><input type="number" name="existencia" inputmode="decimal" step="any" value="14"></label>
+        <label class="campo"><span class="campo-etiqueta">Venta 7 días</span><input type="number" name="venta7" inputmode="decimal" step="any" value="41"></label>
+        <label class="campo"><span class="campo-etiqueta">Venta 15 días</span><input type="number" name="venta15" inputmode="decimal" step="any" value="92"></label>
+        <label class="campo"><span class="campo-etiqueta">Piezas por caja</span><input type="number" name="caja" inputmode="decimal" step="any" min="0" value="12"></label>
+        <output id="calculadora-resultado" class="calculadora-resultado"></output>
+      </form>
+    </section>
+
+    <!-- ===================== HISTORIAL ===================== -->
+    <section id="vista-historial" class="vista" aria-labelledby="titulo-historial" hidden>
+      <h1 id="titulo-historial" class="titulo">Historial de pedidos</h1>
+      <p class="nota">Cada pedido que exportas, copias o guardas queda aquí, en este navegador.</p>
+      <div id="historial-lista"></div>
+      <div class="acciones">
+        <button type="button" class="boton boton-peligro" id="btn-borrar-historial" data-accion="borrar-historial" hidden>Borrar todo el historial</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="dialogo" class="dialogo" aria-labelledby="dialogo-titulo">
+    <h2 id="dialogo-titulo" class="subtitulo">Texto del pedido</h2>
+    <p class="nota">No se pudo copiar solo. Mantén presionado el texto, elige “Seleccionar todo” y cópialo.</p>
+    <textarea id="dialogo-texto" rows="12" readonly></textarea>
+    <div class="acciones">
+      <button type="button" class="boton boton-azul" data-accion="cerrar-dialogo">Cerrar</button>
+    </div>
+  </dialog>
+
+  <datalist id="lista-proveedores"></datalist>
+
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="js/texto.js"></script>
+  <script src="js/regla.js"></script>
+  <script src="js/reportes.js"></script>
+  <script src="js/union.js"></script>
+  <script src="js/pedido.js"></script>
+  <script src="js/revision.js"></script>
+  <script src="js/exportar.js"></script>
+  <script src="js/fuente-datos.js"></script>
+  <script src="js/almacen.js"></script>
+  <script src="js/ejemplo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

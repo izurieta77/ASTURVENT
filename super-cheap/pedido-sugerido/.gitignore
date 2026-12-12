@@ -1,0 +1,11 @@
+node_modules/
+
+# Fase 2: la configuración local lleva la contraseña de MySQL. Nunca a git.
+fase2/config.json
+fase2/datos-sicar.json
+
+# Reportes reales de SICAR y pedidos exportados: son datos de la tienda, no código.
+*.xls
+*.xlsx
+*.csv
+reportes/
