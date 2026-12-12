@@ -13,3 +13,164 @@
     Referrer-Policy           = "strict-origin-when-cross-origin"
     Permissions-Policy        = "camera=(self), microphone=(), geolocation=()"
     Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+
+# ---------------------------------------------------------------------------
+# super-cheap/ es otro sitio (supercheapp) que vive en esta carpeta. Como este
+# sitio publica todo (publish = "."), se bloquea aquí: solo queda pública la app
+# /super-cheap/pedido-sugerido/ (en este sitio funciona con reportes de Excel).
+# ---------------------------------------------------------------------------
+[[redirects]]
+  from = "/super-cheap/sicar-bridge/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/ops/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/pruebas/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/netlify/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/app-v2/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/assets/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/node_modules/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/pedido-sugerido/pruebas/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/pedido-sugerido/fase2/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/pedido-sugerido/package.json"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/pedido-sugerido/README.md"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/HANDOFF.md"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/README.md"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/BUILD_STATUS.md"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/CONTRACT.md"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/CONTINUIDAD-SUPER-CHEAP-2026-06-08.md"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/DESIGN_SPEC_2026_PANEL_OPERATIVO.md"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/OPERACION-SICAR-HARNESS.md"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/PLAN-TEAMVIEWER-SICAR.md"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/bigquery-setup.sql"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/bigquery-migracion-v2.sql"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/package.json"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/package-lock.json"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/.env.example"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/netlify.toml"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/.gitignore"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/index.html"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/404.html"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap/"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/super-cheap"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/GROK_BUILD_PROMPT_SUPER_CHEAP.md"
+  to = "/404"
+  status = 404
+  force = true
