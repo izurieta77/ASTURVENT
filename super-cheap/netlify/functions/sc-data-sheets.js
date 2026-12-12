@@ -5,6 +5,7 @@ const store = require('./_sheets_store');
 const ventasIngest = require('./_ventas_ingest');
 const { createReadCache, resolvePlanComprasDesde } = require('./_cost_controls');
 const existenciasStore = require('./_existencias_store');
+const agotadosStore = require('./_agotados_store');
 const { armarDatosPedido } = require('./_pedido_sicar');
 
 const TABLAS_LISTA = ['ventas', 'ventas_articulos', 'compras', 'gastos', 'nomina'];
@@ -757,11 +758,16 @@ async function eliminarInventarioSicar(cors, body) {
 // Existencias actuales + piezas vendidas en 7 y 15 dias, por articulo, para la app
 // "Pedido sugerido". Todo viene de lo que el puente SICAR ya sube; nada se escribe.
 async function pedidoSicar(cors) {
-  const [all, foto] = await Promise.all([store.readAll(), existenciasStore.leerFoto()]);
+  const [all, foto, agotados] = await Promise.all([
+    store.readAll(),
+    existenciasStore.leerFoto(),
+    agotadosStore.leer().catch(() => new Map()),
+  ]);
   return json(200, cors, armarDatosPedido({
     ventasArticulos: all.ventas_articulos || [],
     foto,
     hoy: hoyISO(),
+    agotados,
   }));
 }
 

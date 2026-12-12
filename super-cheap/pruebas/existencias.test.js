@@ -232,7 +232,7 @@ test('ventas: agrupa por clave (sin importar mayúsculas) y, sin clave, por desc
 test('existencias salen con el contrato de la app (precioCompra por pieza, departamento = categoría)', () => {
   const foto = { sync_ts: 'T', articulos: [{ clave: 'C1', descripcion: 'COCA', existencia: 22, minimo: 5, maximo: 50, factor: 24, precio_compra: 14.5, departamento: 'BEBIDAS' }] };
   const r = pedido.armarDatosPedido({ ventasArticulos: [], foto, hoy: '2026-12-12' });
-  assert.deepEqual(r.existencias.articulos[0], { clave: 'C1', descripcion: 'COCA', existencia: 22, minimo: 5, maximo: 50, precioCompra: 14.5, factor: 24, proveedor: '', departamento: 'BEBIDAS' });
+  assert.deepEqual(r.existencias.articulos[0], { clave: 'C1', descripcion: 'COCA', existencia: 22, minimo: 5, maximo: 50, precioCompra: 14.5, factor: 24, proveedor: '', departamento: 'BEBIDAS', sinExistencia7: null, sinExistencia15: null });
   assert.equal(r.existencias.sync_ts, 'T');
 });
 
@@ -259,4 +259,87 @@ test('pedido_sicar: pide sesión; con sesión entrega existencias guardadas + ve
   assert.equal(b.existencias.sync_ts, '2026-12-12T20:00:00.000Z');
   assert.ok(Array.isArray(b.ventas[7].articulos));
   sheets.readAll = original.readAll;
+});
+
+/* ───────────── días sin existencia ───────────── */
+const agotados = require(path.join(FN, '_agotados_store.js'));
+
+test('días sin existencia: cuenta solo existencia 0 (los negativos no), junta el día y empieza otro', () => {
+  const { combinar } = agotados._test;
+  let r = combinar(new Map(), [{ clave: 'a1', existencia: 0 }, { clave: 'B', existencia: 5 }, { clave: 'C', existencia: -3 }], '2026-12-12T18:00:00Z');
+  assert.equal(r.fecha, '2026-12-12');
+  assert.deepEqual(Array.from(r.dias.get('2026-12-12').llaves), ['C:A1']);
+  // misma fecha: se suma B, A se queda aunque ya se surtió
+  r = combinar(r.dias, [{ clave: 'A1', existencia: 9 }, { clave: 'B', existencia: 0 }], '2026-12-12T23:00:00Z');
+  assert.equal(r.cambio, true);
+  assert.deepEqual(Array.from(r.dias.get('2026-12-12').llaves).sort(), ['C:A1', 'C:B']);
+  // sin nada nuevo no se reescribe la hoja
+  assert.equal(combinar(r.dias, [{ clave: 'B', existencia: 0 }], '2026-12-12T23:30:00Z').cambio, false);
+  // 03:00 UTC del 13 sigue siendo 12 en México
+  assert.equal(combinar(r.dias, [], '2026-12-13T03:00:00Z').fecha, '2026-12-12');
+  // se borran los días de más de 40 días
+  const viejo = new Map([['2026-10-01', { llaves: new Set(['C:X']), actualizado: '' }]]);
+  assert.equal(combinar(viejo, [], '2026-12-12T18:00:00Z').dias.has('2026-10-01'), false);
+});
+
+test('días sin existencia: muchas claves se parten en varias celdas y se leen igual', () => {
+  const { aValores, parsear } = agotados._test;
+  const llaves = new Set(Array.from({ length: 6000 }, (_, i) => 'C:CLAVE-LARGA-' + String(i).padStart(6, '0')));
+  const values = aValores(new Map([['2026-12-12', { llaves, actualizado: 'T' }]]));
+  assert.ok(values[1].slice(3).filter(Boolean).length > 1);
+  values[1].slice(3).forEach((c) => assert.ok(c.length <= 40000));
+  assert.equal(parsear(values).get('2026-12-12').llaves.size, 6000);
+});
+
+test('pedido: días sin existencia por artículo en 7 y 15 días, y cuántos días hay registrados', () => {
+  const ag = new Map([
+    ['2026-12-12', new Set(['C:A'])],
+    ['2026-12-10', new Set(['C:A', 'D:hielo'])],
+    ['2026-12-01', new Set(['C:A'])], // dentro de 15, fuera de 7
+    ['2026-11-20', new Set(['C:A'])], // fuera de las dos ventanas
+  ]);
+  const foto = { sync_ts: 'T', articulos: [
+    { clave: 'a', descripcion: 'A', existencia: 0 }, { clave: '', descripcion: 'HIELO', existencia: 3 }, { clave: 'Z', descripcion: 'Z', existencia: 4 },
+  ] };
+  const r = pedido.armarDatosPedido({ ventasArticulos: [], foto, hoy: '2026-12-12', agotados: ag });
+  const [a, hielo, z] = r.existencias.articulos;
+  assert.deepEqual([a.sinExistencia7, a.sinExistencia15], [2, 3]);
+  assert.deepEqual([hielo.sinExistencia7, hielo.sinExistencia15], [1, 1]);
+  assert.deepEqual([z.sinExistencia7, z.sinExistencia15], [0, 0]);
+  assert.deepEqual(r.sin_existencia, { registro_desde: '2026-11-20', registrados: { 7: 2, 15: 3 } });
+  // sin registro todavía: null (la app no pone asterisco)
+  const vacio = pedido.armarDatosPedido({ ventasArticulos: [], foto, hoy: '2026-12-12', agotados: new Map() });
+  assert.equal(vacio.existencias.articulos[0].sinExistencia7, null);
+});
+
+test('punta a punta: cada foto anota los artículos en 0 y pedido_sicar los cuenta', async () => {
+  reiniciar();
+  const ahora = Date.now();
+  const iso = (ms) => new Date(ms).toISOString();
+  const r1 = await post({ articulos: [art(1, { existencia: 0 }), art(2), art(3, { existencia: -2 })], sync_ts: iso(ahora - 86400000) });
+  assert.equal(r1.statusCode, 200, r1.body);
+  assert.equal(JSON.parse(r1.body).agotados.cambio, true);
+  await post({ articulos: [art(1), art(2, { existencia: 0 }), art(3)], sync_ts: iso(ahora) });
+  await post({ articulos: [art(1, { existencia: 0 }), art(2, { existencia: 0 }), art(3)], sync_ts: iso(ahora) });
+  assert.ok(falso.tabs[agotados.TAB]);
+  sheets.readAll = async () => ({ ventas_articulos: [] });
+  const token = signToken({ tipo: 'sc', exp: Date.now() + 60000 }, process.env.AUTH_SECRET);
+  const b = JSON.parse((await datos.handler({ httpMethod: 'GET', headers: { authorization: 'Bearer ' + token }, queryStringParameters: { action: 'pedido_sicar' } })).body);
+  const por = Object.fromEntries(b.existencias.articulos.map((x) => [x.clave, x.sinExistencia7]));
+  assert.deepEqual(por, { CL1: 2, CL2: 1, CL3: 0 });
+  assert.equal(b.sin_existencia.registrados[7], 2);
+});
+
+test('si falla el registro de días sin existencia, la foto igual se guarda', async () => {
+  reiniciar();
+  const registrar = agotados.registrar;
+  agotados.registrar = async () => { throw new Error('Sheets caído'); };
+  try {
+    const r = await post({ articulos: [art(1, { existencia: 0 })], sync_ts: new Date().toISOString() });
+    assert.equal(r.statusCode, 200);
+    assert.equal(JSON.parse(r.body).agotados.ok, false);
+    assert.equal((await existencias.leerFoto({ force: true })).articulos.length, 1);
+  } finally {
+    agotados.registrar = registrar;
+  }
 });

@@ -52,6 +52,8 @@ function datosPedido() {
     hoy: hoyLocal(),
     ventasArticulos: ventas,
     foto: { sync_ts: articulos.length ? new Date(Date.now() - servidor.minutosFoto * 60000).toISOString() : '', articulos },
+    // La cola estuvo en 0 hoy y hace 9 días; el registro empezó hace 9 días.
+    agotados: new Map([[haceDias(0), new Set(['C:7502002'])], [haceDias(9), new Set(['C:7502002'])], [haceDias(3), new Set()]]),
   });
 }
 
@@ -135,6 +137,11 @@ async function main() {
     assert.match(origen, /Última venta: hoy 12:00/);
     assert.match(await articulo('TEQUILA BLANCO 750 ML').locator('.art-pedir').innerText(), /^28\s*pz\s*≈ 2\.3 cajas de 12$/);
     assert.ok(await articulo('REFRESCO COLA 600 ML').count() === 1);
+    const cola = await articulo('REFRESCO COLA 600 ML').innerText();
+    assert.match(cola, /Vendió 7 d\s*30\*/);
+    assert.match(cola, /15 d\s*60\*/);
+    assert.match(cola, /\*Sin existencia 1 día de 7 · 2 de 15/);
+    assert.doesNotMatch(await articulo('TEQUILA BLANCO 750 ML').innerText(), /\*/);
     assert.doesNotMatch(await pagina.innerText('#pedido-avisos'), /ejemplo|Falta/i);
     await sinScrollLateral();
     await captura('sicar-2-pedido');
@@ -148,12 +155,22 @@ async function main() {
     assert.equal(await pagina.isVisible('#btn-borrar-datos'), false);
     const tarjeta = await pagina.innerText('#origen-sicar');
     assert.match(tarjeta, /3 artículos/);
+    assert.match(tarjeta, /Días sin existencia\s*registrados desde \d\d\/\d\d\/\d{4} \(3 de 15 días\)/);
     assert.match(await pagina.innerText('#datos-avisos'), /servicios o artículos dados de baja en SICAR/);
     await sinScrollLateral();
     await captura('sicar-3-datos');
     paso('Datos muestra de dónde viene todo; ventas sin existencia (servicios) se explican');
 
+    // Me piden: existencia, ventas de 7 y 15 días y días sin existencia
+    await ir('revision');
+    await pagina.fill('#revision-texto', 'refresco cola 5');
+    await pagina.click('[data-accion="revisar"]');
+    assert.match(await pagina.innerText('#revision-resultado li.linea'), /Hay 0\. Se vendieron 30\* en 7 días y 60\* en 15 días \(\*Sin existencia 1 día de 7 · 2 de 15\)/);
+    await captura('sicar-4-me-piden');
+    paso('Me piden muestra ventas de 7 y 15 días con asterisco de días sin existencia');
+
     // 5. Actualizar vuelve a pedir
+    await ir('datos');
     const antes = servidor.pedidos;
     await pagina.click('#origen-sicar [data-accion="sicar-actualizar"]');
     await pagina.waitForFunction(() => /Datos de SICAR actualizados/.test(document.querySelector('#aviso').textContent));

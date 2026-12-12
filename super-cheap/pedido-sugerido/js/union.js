@@ -60,6 +60,9 @@
         factor: primero(r.factor, null),
         proveedor: r.proveedor || '',
         departamento: r.departamento || '',
+        // Días sin existencia (solo con SICAR en vivo; con Excel no se sabe: null).
+        sinExistencia7: enExistencias && typeof r.sinExistencia7 === 'number' ? r.sinExistencia7 : null,
+        sinExistencia15: enExistencias && typeof r.sinExistencia15 === 'number' ? r.sinExistencia15 : null,
         venta7: 0,
         venta15: ventas15 ? 0 : null,
         enExistencias,

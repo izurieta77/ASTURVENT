@@ -17,6 +17,7 @@
 
 const { corsHeaders, json, safeEqual } = require('./_lib');
 const existencias = require('./_existencias_store');
+const agotados = require('./_agotados_store');
 
 const MIN_PARA_PROTEGER = 100;
 
@@ -62,6 +63,10 @@ exports.handler = async (event) => {
     }
     const syncTs = typeof body.sync_ts === 'string' && !Number.isNaN(Date.parse(body.sync_ts)) ? body.sync_ts : null;
     const r = await existencias.guardarFoto(articulos, syncTs);
+    // Días sin existencia: si falla, la foto ya quedó guardada; solo se informa.
+    let registroAgotados;
+    try { registroAgotados = await agotados.registrar(articulos, r.sync_ts); }
+    catch (e) { registroAgotados = { ok: false, error: String((e && e.message) || e) }; }
     return json(200, cors, {
       ok: true,
       recibidos: recibidos.length,
@@ -71,6 +76,7 @@ exports.handler = async (event) => {
       anteriores,
       guardados: r.guardados,
       sync_ts: r.sync_ts,
+      agotados: registroAgotados,
       storage: 'sheets',
     });
   } catch (e) {

@@ -80,12 +80,38 @@ function ultimaVenta(lineas) {
 }
 
 /**
+ * Días sin existencia de cada artículo en los últimos 7 y 15 días.
+ * @param {Map<string, Set<string>>} agotados  fecha -> llaves con existencia 0 ese día
+ */
+function resumirAgotados(agotados, hoy) {
+  const fechas = agotados instanceof Map ? Array.from(agotados.keys()).sort() : [];
+  const ventanas = {};
+  for (const dias of DIAS) {
+    const desde = restarDiasISO(hoy, dias - 1);
+    const enVentana = fechas.filter((f) => f >= desde && f <= hoy);
+    const conteo = new Map();
+    for (const f of enVentana) {
+      agotados.get(f).forEach((llave) => conteo.set(llave, (conteo.get(llave) || 0) + 1));
+    }
+    ventanas[dias] = { registrados: enVentana.length, conteo };
+  }
+  return { registroDesde: fechas[0] || null, ventanas };
+}
+
+/**
  * @param {object} entrada
  * @param {Array} entrada.ventasArticulos   renglones de la pestaña ventas_articulos
  * @param {{sync_ts:string|null, articulos:Array}} entrada.foto  existencias guardadas
  * @param {string} entrada.hoy              YYYY-MM-DD en hora de México
+ * @param {Map<string, Set<string>>} [entrada.agotados]  días sin existencia (_agotados_store)
  */
-function armarDatosPedido({ ventasArticulos, foto, hoy }) {
+function armarDatosPedido({ ventasArticulos, foto, hoy, agotados }) {
+  const sinExistencia = resumirAgotados(agotados, hoy);
+  const diasSin = (a, dias) => {
+    const v = sinExistencia.ventanas[dias];
+    if (!v.registrados) return null;
+    return v.conteo.get(llaveArticulo(a.clave, a.descripcion)) || 0;
+  };
   const lineas = Array.isArray(ventasArticulos) ? ventasArticulos : [];
   const ventas = {};
   for (const dias of DIAS) {
@@ -102,6 +128,8 @@ function armarDatosPedido({ ventasArticulos, foto, hoy }) {
     factor: a.factor ?? null,
     proveedor: '',
     departamento: texto(a.departamento),
+    sinExistencia7: diasSin(a, 7),
+    sinExistencia15: diasSin(a, 15),
   }));
   return {
     ok: true,
@@ -110,7 +138,13 @@ function armarDatosPedido({ ventasArticulos, foto, hoy }) {
     existencias: { sync_ts: (foto && foto.sync_ts) || null, total: articulos.length, articulos },
     ventas,
     ultima_venta: ultimaVenta(lineas),
+    // Desde cuándo se registran los días sin existencia y cuántos días de cada
+    // ventana están cubiertos (al principio son menos de 7 y de 15).
+    sin_existencia: {
+      registro_desde: sinExistencia.registroDesde,
+      registrados: { 7: sinExistencia.ventanas[7].registrados, 15: sinExistencia.ventanas[15].registrados },
+    },
   };
 }
 
-module.exports = { armarDatosPedido, sumarVentas, ultimaVenta, llaveArticulo, restarDiasISO };
+module.exports = { armarDatosPedido, resumirAgotados, sumarVentas, ultimaVenta, llaveArticulo, restarDiasISO };

@@ -127,6 +127,34 @@
     return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   }
 
+  // ------------------------------------------------------------------ días sin existencia
+  // Dato aparte: no cambia la cuenta del pedido. Lo registra el servidor desde que el
+  // puente manda existencias, así que al principio cubre menos de 7 y de 15 días.
+  function asterisco(dias) { return dias ? '*' : ''; }
+
+  function diasRegistrados(ventana) {
+    const d = estado.sicar.datos;
+    const n = d && d.sin_existencia && d.sin_existencia.registrados ? d.sin_existencia.registrados[ventana] : null;
+    return typeof n === 'number' ? n : null;
+  }
+
+  /** "*Sin existencia 2 días de 7 · 4 de 15" (vacío si no faltó producto). */
+  function notaSinExistencia(r) {
+    const d7 = r.sinExistencia7 || 0;
+    const d15 = r.sinExistencia15 || 0;
+    if (!d7 && !d15) return '';
+    return '*Sin existencia ' + d7 + ' ' + plural(d7, 'día', 'días') + ' de 7 · ' + d15 + ' de 15';
+  }
+
+  /** "registro desde 12/12/2026 (1 de 15 días)" para saber cuánto cubre el dato. */
+  function textoRegistroSinExistencia() {
+    const d = estado.sicar.datos;
+    const s = d && d.sin_existencia;
+    if (!s || !s.registro_desde) return 'se empieza a registrar con la siguiente foto de SICAR';
+    const n = diasRegistrados(15);
+    return 'registrados desde ' + s.registro_desde.split('-').reverse().join('/') + (n !== null && n < 15 ? ' (' + n + ' de 15 días)' : '');
+  }
+
   function ranurasCargadas() {
     return RANURAS.filter((d) => estado.ranuras[d.id]);
   }
@@ -380,8 +408,9 @@
     return '<li class="articulo ' + clase + '" data-id="' + esc(r.id) + '">'
       + '<div class="art-nombre"><strong>' + esc(r.descripcion) + '</strong><span class="art-meta">' + esc(textoMeta(r)) + '</span></div>'
       + '<div class="art-datos">' + htmlHay(r)
-      + '<span class="dato"><small>Vendió 7 d</small><b>' + formatoCantidad(r.venta7) + '</b>' + htmlFlecha(r) + '</span>'
-      + (r.venta15 === null || r.venta15 === undefined ? '' : '<span class="dato"><small>15 d</small><b>' + formatoCantidad(r.venta15) + '</b></span>') + '</div>'
+      + '<span class="dato"><small>Vendió 7 d</small><b>' + formatoCantidad(r.venta7) + asterisco(r.sinExistencia7) + '</b>' + htmlFlecha(r) + '</span>'
+      + (r.venta15 === null || r.venta15 === undefined ? '' : '<span class="dato"><small>15 d</small><b>' + formatoCantidad(r.venta15) + asterisco(r.sinExistencia15) + '</b></span>')
+      + (notaSinExistencia(r) ? '<span class="dato nota-agotado">' + esc(notaSinExistencia(r)) + '</span>' : '') + '</div>'
       + '<div class="art-pedir">' + htmlPedir(r) + '</div>'
       + '<details class="art-detalle"' + (estado.abiertos.has(r.id) ? ' open' : '') + '><summary>Cuenta y datos</summary>'
       + '<div class="detalle-cuerpo"><p class="cuenta">' + htmlCuenta(r) + '</p>'
@@ -724,9 +753,11 @@
     no_encontrado: { clase: 'mal', etiqueta: 'No lo encontré' },
   };
 
-  /** "1 en 7 días y 3 en 15 días" (sin el dato de 15 días si no hay reporte). */
+  /** "1 en 7 días y 3* en 15 días" (sin el dato de 15 días si no hay reporte). */
   function textoVentas(r) {
-    return formatoCantidad(r.venta7) + ' en 7 días' + (r.venta15 === null || r.venta15 === undefined ? '' : ' y ' + formatoCantidad(r.venta15) + ' en 15 días');
+    return formatoCantidad(r.venta7) + asterisco(r.sinExistencia7) + ' en 7 días'
+      + (r.venta15 === null || r.venta15 === undefined ? '' : ' y ' + formatoCantidad(r.venta15) + asterisco(r.sinExistencia15) + ' en 15 días')
+      + (notaSinExistencia(r) ? ' (' + notaSinExistencia(r) + ')' : '');
   }
 
   function hayTexto(r) {
@@ -801,8 +832,8 @@
       ? '<details class="plegable"><summary>La regla pide y no viene en la lista (' + rev.faltantes.length + ')</summary><div class="tabla-caja"><table>'
         + '<thead><tr><th>Artículo</th><th class="num">Piezas</th><th class="num">Hay</th><th class="num">Vendió 7 d</th><th class="num">15 d</th></tr></thead><tbody>'
         + rev.faltantes.map((r) => '<tr><td>' + esc(r.descripcion) + '</td><td class="num">' + formatoCantidad(r.pedir) + '</td><td class="num">'
-          + formatoCantidad(r.existenciaUsada) + '</td><td class="num">' + formatoCantidad(r.venta7) + '</td><td class="num">'
-          + (r.venta15 === null || r.venta15 === undefined ? '—' : formatoCantidad(r.venta15)) + '</td></tr>').join('')
+          + formatoCantidad(r.existenciaUsada) + '</td><td class="num">' + formatoCantidad(r.venta7) + asterisco(r.sinExistencia7) + '</td><td class="num">'
+          + (r.venta15 === null || r.venta15 === undefined ? '—' : formatoCantidad(r.venta15) + asterisco(r.sinExistencia15)) + '</td></tr>').join('')
         + '</tbody></table></div></details>'
       : '<p class="nota">La lista trae todo lo que pide la regla.</p>';
     destino.innerHTML = '<h2 class="subtitulo">Resultado</h2>' + resumen
@@ -943,6 +974,7 @@
       ['Existencias', d.existencias.articulos.length ? formatoCantidad(d.existencias.articulos.length) + ' artículos, leídos ' + (d.existencias.sync_ts ? fechaHora(d.existencias.sync_ts) + ' (' + textoHace(d.existencias.sync_ts) + ')' : '') : 'todavía no llegan del puente'],
       ['Ventas 7 días', d.ventas[7] ? (d.ventas[7].desde.split('-').reverse().join('/') + ' al ' + d.ventas[7].hasta.split('-').reverse().join('/') + ' · ' + formatoCantidad(d.ventas[7].articulos.length) + ' artículos') : '—'],
       ['Ventas 15 días', d.ventas[15] ? (d.ventas[15].desde.split('-').reverse().join('/') + ' al ' + d.ventas[15].hasta.split('-').reverse().join('/') + ' · ' + formatoCantidad(d.ventas[15].articulos.length) + ' artículos') : '—'],
+      ['Días sin existencia', textoRegistroSinExistencia()],
       ['Última venta', d.ultima_venta ? d.ultima_venta.fecha.split('-').reverse().join('/') + (d.ultima_venta.hora ? ' ' + d.ultima_venta.hora.slice(0, 5) : '') : '—'],
     ];
     return '<div class="tarjeta origen"><p><b>SICAR en vivo.</b> No hay que subir nada: la PC de SICAR manda existencias y ventas solas cada 5 minutos.</p>'
