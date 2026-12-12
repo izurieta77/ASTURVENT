@@ -1,0 +1,10 @@
+{
+  "_nota": "Ejemplo para la fase 2 (sin implementar). Copiar como config.json, que NO se sube a git. Las consultas van vacias a proposito: se escriben despues de ver la estructura real de la base de SICAR. Ver README.md de esta carpeta.",
+  "host": "127.0.0.1",
+  "port": 3306,
+  "user": "pedido_lectura",
+  "password": "",
+  "database": "",
+  "sqlExistencias": "",
+  "sqlVentas": ""
+}
