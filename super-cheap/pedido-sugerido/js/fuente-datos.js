@@ -101,14 +101,17 @@
     const op = opciones || {};
     const pedir = op.fetch || (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
     if (!pedir) throw errorConCodigo('NO_DISPONIBLE', 'Este navegador no puede pedir datos.');
-    if (!op.token) throw errorConCodigo('SIN_SESION', 'Inicia sesión con el PIN del panel.');
+    // Sin token también se pregunta: así un sitio sin SICAR en vivo responde 404 y la app
+    // no pide un PIN que no sirve ahí; el panel responde 401 y entonces sí se pide.
     let res;
     try {
-      res = await pedir(op.url || URL_PEDIDO_SICAR, { headers: { Authorization: 'Bearer ' + op.token }, cache: 'no-store' });
+      res = await pedir(op.url || URL_PEDIDO_SICAR, { headers: op.token ? { Authorization: 'Bearer ' + op.token } : {}, cache: 'no-store' });
     } catch (e) {
       throw errorConCodigo('SIN_CONEXION', 'No hay conexión con el panel.');
     }
-    if (res.status === 401) throw errorConCodigo('SIN_SESION', 'La sesión venció: vuelve a poner el PIN.');
+    if (res.status === 401 || res.status === 403) {
+      throw errorConCodigo('SIN_SESION', op.token ? 'La sesión venció: vuelve a poner el PIN.' : 'Inicia sesión con el PIN del panel.');
+    }
     if (res.status === 404 || res.status === 501) throw errorConCodigo('NO_DISPONIBLE', 'Este sitio no tiene SICAR en vivo.');
     let datos = null;
     try { datos = await res.json(); } catch (e) { datos = null; }

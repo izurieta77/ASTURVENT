@@ -204,10 +204,11 @@ async function main() {
 
     // 11. Sitio sin SICAR en vivo: igual que antes, con Excel
     servidor.modo = 'sin-sicar';
-    await pagina.evaluate(() => localStorage.setItem('sc_token', 'x'));
+    await pagina.evaluate(() => localStorage.removeItem('sc_token'));
     await abrir();
     assert.equal(await pagina.isVisible('#vacio-excel'), true);
     assert.equal(await pagina.isVisible('#vacio-sicar'), false);
+    assert.equal(await pagina.isVisible('#sicar-login'), false);
     await ir('datos');
     assert.equal(await pagina.isVisible('#origen-sicar'), false);
     assert.equal(await pagina.isVisible('#datos-excel'), true);

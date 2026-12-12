@@ -65,11 +65,16 @@ test('pedirDatosSicar manda el token y devuelve los datos', async () => {
   assert.equal(datos.existencias.articulos.length, 2);
   assert.equal(registro[0].url, '/.netlify/functions/sc-data?action=pedido_sicar');
   assert.equal(registro[0].init.headers.Authorization, 'Bearer abc');
+  const sinToken = [];
+  await pedirDatosSicar({ token: '', fetch: falsoFetch(401, { ok: false }, sinToken) }).catch(() => {});
+  assert.equal(sinToken[0].init.headers.Authorization, undefined);
 });
 
 test('pedirDatosSicar: códigos de error que la app usa para decidir qué mostrar', async () => {
   const codigo = (p) => p.then(() => 'sin error', (e) => e.codigo);
-  assert.equal(await codigo(pedirDatosSicar({ token: '', fetch: falsoFetch(200, respuesta()) })), 'SIN_SESION');
+  assert.equal(await codigo(pedirDatosSicar({ token: '', fetch: falsoFetch(401, { ok: false }) })), 'SIN_SESION');
+  // Sin sesión en un sitio que no tiene SICAR en vivo: no se pide PIN, se usa Excel.
+  assert.equal(await codigo(pedirDatosSicar({ token: '', fetch: falsoFetch(404, undefined) })), 'NO_DISPONIBLE');
   assert.equal(await codigo(pedirDatosSicar({ token: 't', fetch: falsoFetch(401, { ok: false }) })), 'SIN_SESION');
   assert.equal(await codigo(pedirDatosSicar({ token: 't', fetch: falsoFetch(404, undefined) })), 'NO_DISPONIBLE');
   assert.equal(await codigo(pedirDatosSicar({ token: 't', fetch: falsoFetch(501, { ok: false }) })), 'NO_DISPONIBLE');
