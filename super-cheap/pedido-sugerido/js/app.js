@@ -380,7 +380,8 @@
     return '<li class="articulo ' + clase + '" data-id="' + esc(r.id) + '">'
       + '<div class="art-nombre"><strong>' + esc(r.descripcion) + '</strong><span class="art-meta">' + esc(textoMeta(r)) + '</span></div>'
       + '<div class="art-datos">' + htmlHay(r)
-      + '<span class="dato"><small>Vendió 7 d</small><b>' + formatoCantidad(r.venta7) + '</b>' + htmlFlecha(r) + '</span></div>'
+      + '<span class="dato"><small>Vendió 7 d</small><b>' + formatoCantidad(r.venta7) + '</b>' + htmlFlecha(r) + '</span>'
+      + (r.venta15 === null || r.venta15 === undefined ? '' : '<span class="dato"><small>15 d</small><b>' + formatoCantidad(r.venta15) + '</b></span>') + '</div>'
       + '<div class="art-pedir">' + htmlPedir(r) + '</div>'
       + '<details class="art-detalle"' + (estado.abiertos.has(r.id) ? ' open' : '') + '><summary>Cuenta y datos</summary>'
       + '<div class="detalle-cuerpo"><p class="cuenta">' + htmlCuenta(r) + '</p>'
@@ -723,6 +724,11 @@
     no_encontrado: { clase: 'mal', etiqueta: 'No lo encontré' },
   };
 
+  /** "1 en 7 días y 3 en 15 días" (sin el dato de 15 días si no hay reporte). */
+  function textoVentas(r) {
+    return formatoCantidad(r.venta7) + ' en 7 días' + (r.venta15 === null || r.venta15 === undefined ? '' : ' y ' + formatoCantidad(r.venta15) + ' en 15 días');
+  }
+
   function explicar(l) {
     const r = l.elegido;
     const pz = (n) => formatoCantidad(n) + ' pz';
@@ -735,13 +741,13 @@
       case 'de_menos': return 'Piden ' + pedidas + ' · la regla dice ' + pz(l.regla) + ' · <b>faltan ' + formatoCantidad(-l.diferencia) + '</b>';
       case 'no_hace_falta':
         return (l.piezasPedidas !== null ? 'Piden ' + pedidas + '. ' : '') + (r.motivo === 'sin_venta'
-          ? 'No se vendió en la semana: la regla no pide.'
-          : 'Hay ' + formatoCantidad(r.existenciaUsada) + ' y se vendieron ' + formatoCantidad(r.venta7) + ' en 7 días: alcanza.');
+          ? 'No se vendió en la semana' + (r.venta15 ? ' (' + formatoCantidad(r.venta15) + ' en 15 días)' : '') + ': la regla no pide.'
+          : 'Hay ' + formatoCantidad(r.existenciaUsada) + ' y se vendieron ' + textoVentas(r) + ': alcanza.');
       case 'sin_cantidad': return 'No trae cantidad. La regla dice <b>' + pz(l.regla) + '</b>.';
       case 'falta_caja':
         return 'Piden ' + formatoCantidad(l.cantidad) + ' ' + plural(l.cantidad, 'caja', 'cajas') + ', pero no están guardadas las piezas por caja de este artículo. La regla dice <b>'
           + pz(l.regla) + '</b>.';
-      case 'sin_existencia': return 'Vendió ' + formatoCantidad(r.venta7) + ' en 7 días, pero no viene en el reporte de Existencias.';
+      case 'sin_existencia': return 'Vendió ' + textoVentas(r) + ', pero no viene en el reporte de Existencias.';
       default: return 'No hay un artículo parecido en los reportes. Prueba con la clave o con otro nombre.';
     }
   }
@@ -789,9 +795,10 @@
       + '</div>';
     const faltantes = rev.faltantes.length
       ? '<details class="plegable"><summary>La regla pide y no viene en la lista (' + rev.faltantes.length + ')</summary><div class="tabla-caja"><table>'
-        + '<thead><tr><th>Artículo</th><th class="num">Piezas</th><th class="num">Hay</th><th class="num">Vendió 7 d</th></tr></thead><tbody>'
+        + '<thead><tr><th>Artículo</th><th class="num">Piezas</th><th class="num">Hay</th><th class="num">Vendió 7 d</th><th class="num">15 d</th></tr></thead><tbody>'
         + rev.faltantes.map((r) => '<tr><td>' + esc(r.descripcion) + '</td><td class="num">' + formatoCantidad(r.pedir) + '</td><td class="num">'
-          + formatoCantidad(r.existenciaUsada) + '</td><td class="num">' + formatoCantidad(r.venta7) + '</td></tr>').join('')
+          + formatoCantidad(r.existenciaUsada) + '</td><td class="num">' + formatoCantidad(r.venta7) + '</td><td class="num">'
+          + (r.venta15 === null || r.venta15 === undefined ? '—' : formatoCantidad(r.venta15)) + '</td></tr>').join('')
         + '</tbody></table></div></details>'
       : '<p class="nota">La lista trae todo lo que pide la regla.</p>';
     destino.innerHTML = '<h2 class="subtitulo">Resultado</h2>' + resumen
