@@ -150,6 +150,79 @@ Devuelve datos ya agregados para el Panel Operativo:
 }
 ```
 
+### GET `?action=tendencia_compras_ventas&desde=&hasta=&agrupar=mes|dia`
+Devuelve la serie agregada para auditar si compras rebasa ventas. Si `desde` no se manda, usa el primer dia con ventas o compras.
+```
+{ ok:true,
+  filtros:{desde,hasta,agrupar},
+  resumen:{
+    total_ventas,total_compras,total_brecha,compras_pct_ventas,
+    periodos,periodos_compras_mayores_ventas,
+    compras_manual,compras_inventario_sicar,compras_ajuste_olvidado,
+    compras_existencia_negativa,compras_otras_sicar,
+    peor_periodo:{periodo,ventas,compras,brecha}
+  },
+  periodos:[{
+    periodo,ventas,compras,brecha,compras_pct_ventas,
+    compras_mayores_ventas,
+    compras_manual,compras_inventario_sicar,compras_ajuste_olvidado,
+    compras_existencia_negativa,compras_otras_sicar
+  }]
+}
+```
+
+### GET `?action=plan_compras_semanal&desde=&hasta=&limite=`
+Devuelve una guia de compra semanal por producto, calculada desde `ventas_articulos`.
+Si `desde/hasta` no se mandan, usa el anio actual hasta hoy.
+`limite` se fuerza entre 50 y 3000 productos. Antes de sumar ventas se deduplican
+lineas por `fecha + ticket_id + linea_key` para reducir riesgo de reingestas.
+La categoria usa la categoria/departamento de SICAR cuando existe; si viene vacia,
+se infiere de palabras del producto para separar bebidas, botanas, pan, abarrotes,
+limpieza, cuidado personal, comida preparada, cigarros, papeleria/varios y vinos/licores.
+Regla operativa: `ceil(piezas vendidas por semana)` y colchon maximo de `+2`
+piezas solo si el precio promedio vendido es mayor a 0, no excede $100 y el
+producto rota. Si rota menos de 1 pieza/semana no recibe colchon; de 1 a menos
+de 2 recibe +1; desde 2 piezas/semana recibe +2.
+El costo semanal usa el ultimo `costo_unitario` disponible en `compras.conceptos`.
+Matching de costo: primero por clave normalizada; solo usa producto normalizado si
+no hay clave y el nombre no parece ambiguo. Si falta costo, se devuelve `null` y la
+UI lo marca como pendiente.
+```
+{ ok:true,
+  detalle_disponible:Boolean,
+  filtros:{desde,hasta,limite},
+  regla:{base:String,colchon:String},
+  resumen:{
+    total_productos,productos_sugeridos,categorias,semanas_periodo,
+    piezas_semana_total,compra_sugerida_total,productos_colchon,
+    costo_estimado_semana,productos_con_costo,productos_sin_costo
+  },
+  categorias:[{
+    categoria,productos,piezas_semana,compra_sugerida_semana,importe_anio,
+    costo_estimado_semana,productos_sin_costo
+  }],
+  productos:[{
+    categoria,producto,clave,
+    unidades_anio,importe_anio,semanas_con_venta,dias_con_venta,tickets,
+    piezas_semana,precio_promedio,
+    compra_base_semana,colchon_piezas,compra_sugerida_semana,
+    costo_unitario,costo_semana,costo_fecha,costo_origen,costo_proveedor,
+    costo_metodo,costo_confianza,
+    prioridad
+  }]
+}
+```
+
+Exportacion del plan semanal:
+- Hoja `Plan semanal` con `Costo unitario` por producto e `Importe compra semanal`.
+- Hoja `Flujo de caja` con venta semanal estimada, reserva de gastos, disponible
+  para compras, tope de compra hoy y compra autorizada.
+- Hojas operativas `Comprar hoy`, `Esta semana` y `Ventas buenas`, calculadas
+  contra el presupuesto editable de flujo de caja para evitar autorizar el plan
+  completo de golpe.
+- Hoja `Pendientes costo` cuando existan productos sin costo unitario registrado.
+- Las columnas de costo se exportan como moneda cuando SheetJS esta disponible.
+
 ## sc-ingest v2 compatible
 - Sigue aceptando el contrato original `{ ventas:[ { fecha, ticket_id, total, forma_pago, items } ] }`.
 - Para evitar duplicados mas robustos, el bridge nuevo manda `venta_key` estable

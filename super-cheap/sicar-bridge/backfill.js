@@ -14,6 +14,7 @@ const net = require('net');
 const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
+const { readBackfillArgs, syncArgsForDate } = require('./backfill-options');
 
 const ROOT = __dirname;
 const LOG_DIR = path.join(ROOT, 'logs');
@@ -188,12 +189,12 @@ function loadState(startDate, endDate) {
   }
 }
 
-async function runSyncForDate(fecha) {
+async function runSyncForDate(fecha, options) {
   return new Promise((resolve) => {
     log(`Sincronizando fecha historica ${fecha}.`);
     let settled = false;
     let lastChildError = '';
-    const child = spawn(process.execPath, [SYNC_JS, fecha], {
+    const child = spawn(process.execPath, [SYNC_JS, ...syncArgsForDate(fecha, options)], {
       cwd: ROOT,
       env: process.env,
       windowsHide: true,
@@ -234,21 +235,12 @@ async function runSyncForDate(fecha) {
 }
 
 function readArgs(argv) {
-  const args = (argv || []).map(String);
-  const reset = args.includes('--reset');
-  const waitForFree = args.includes('--wait') || args.includes('--wait-for-free');
-  const positional = args.filter((arg) => !arg.startsWith('--'));
-  const startDate = positional[0] || DEFAULT_START_DATE;
-  const endDate = positional[1] || DEFAULT_END_DATE;
-  if (!parseIsoDate(startDate)) throw new Error(`Fecha inicial invalida "${startDate}". Usa YYYY-MM-DD.`);
-  if (!parseIsoDate(endDate)) throw new Error(`Fecha final invalida "${endDate}". Usa YYYY-MM-DD.`);
-  if (startDate.localeCompare(endDate) > 0) throw new Error('La fecha inicial no puede ser mayor que la final.');
-  return { startDate, endDate, reset, waitForFree };
+  return readBackfillArgs(argv, { startDate: DEFAULT_START_DATE, endDate: DEFAULT_END_DATE });
 }
 
 async function main() {
   ensureLogDir();
-  const { startDate, endDate, reset, waitForFree } = readArgs(process.argv.slice(2));
+  const { startDate, endDate, reset, waitForFree, salesOnly } = readArgs(process.argv.slice(2));
   const guard = await startSingleInstanceGuard(waitForFree);
   if (!guard) return;
 
@@ -256,14 +248,14 @@ async function main() {
   state.status = state.status === 'complete' ? 'complete' : 'running';
   state = saveState(state);
 
-  log(`Backfill iniciado. Rango=${startDate}..${endDate}, siguiente=${state.nextDate}, total=${state.totalDays}, reintento=${RETRY_SECONDS}s, timeout=${CHILD_TIMEOUT_MINUTES} min, reset=${reset ? 'si' : 'no'}, wait=${waitForFree ? 'si' : 'no'}.`);
+  log(`Backfill iniciado. Rango=${startDate}..${endDate}, siguiente=${state.nextDate}, total=${state.totalDays}, reintento=${RETRY_SECONDS}s, timeout=${CHILD_TIMEOUT_MINUTES} min, reset=${reset ? 'si' : 'no'}, wait=${waitForFree ? 'si' : 'no'}, sales-only=${salesOnly ? 'si' : 'no'}.`);
 
   while (state.nextDate && state.nextDate.localeCompare(endDate) <= 0) {
     const fecha = state.nextDate;
     state.lastAttemptDate = fecha;
     state = saveState(state);
 
-    const result = await runSyncForDate(fecha);
+    const result = await runSyncForDate(fecha, { salesOnly });
     if (result.ok) {
       state.completed = Number(state.completed || 0) + 1;
       state.lastOkDate = fecha;

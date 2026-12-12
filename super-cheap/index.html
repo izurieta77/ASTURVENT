@@ -14,7 +14,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
 <!-- SheetJS (exportar Excel) por CDN -->
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.20.1/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <!-- Tailwind Play CDN para diseño moderno 2026 (sin build) -->
 <script src="https://cdn.tailwindcss.com"></script>
@@ -305,6 +305,163 @@ tr:hover td{background:var(--surface-2)}
 .td-num{font-family:var(--font-d);font-weight:700;color:var(--text);text-align:right}
 .td-strong{font-weight:600;color:var(--text)}
 
+/* ====================== PLAN SEMANAL DE COMPRAS ====================== */
+.purchase-plan-card{
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.96),rgba(236,253,245,.92) 48%,rgba(239,246,255,.95)),
+    var(--surface);
+  border-color:rgba(14,165,233,.24);
+  overflow:hidden;
+}
+html.dark .purchase-plan-card{
+  background:
+    linear-gradient(135deg,rgba(15,23,42,.98),rgba(13,79,92,.32) 52%,rgba(30,58,138,.38)),
+    var(--surface);
+}
+.purchase-plan-head{align-items:flex-start}
+.purchase-plan-summary{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(142px,1fr));
+  gap:10px;
+  margin-bottom:12px;
+}
+.plan-kpi{
+  min-height:82px;
+  padding:13px;
+  border:1px solid rgba(14,165,233,.18);
+  border-radius:var(--r-sm);
+  background:rgba(255,255,255,.66);
+  box-shadow:0 10px 26px rgba(15,23,42,.06);
+}
+html.dark .plan-kpi{background:rgba(15,23,42,.54);border-color:rgba(125,211,252,.18)}
+.plan-kpi .k{font-size:10px;font-weight:800;text-transform:uppercase;color:var(--text-3);letter-spacing:0}
+.plan-kpi .v{font-family:var(--font-d);font-size:24px;font-weight:900;color:var(--text);line-height:1.1;margin-top:7px}
+.plan-kpi .s{font-size:11px;color:var(--text-3);margin-top:3px}
+.plan-cashflow{
+  margin:0 0 12px;
+  padding:12px;
+  border:1px solid rgba(15,23,42,.10);
+  border-radius:var(--r-sm);
+  background:rgba(255,255,255,.62);
+}
+html.dark .plan-cashflow{background:rgba(15,23,42,.48);border-color:rgba(148,163,184,.22)}
+.plan-cashflow-head{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:10px;
+}
+.plan-cashflow-title{font-size:12px;font-weight:900;color:var(--text);text-transform:uppercase;letter-spacing:0}
+.plan-cashflow-status{font-size:11px;color:var(--text-3);line-height:1.45}
+.plan-cashflow-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(132px,1fr));
+  gap:8px;
+}
+.plan-cashflow-grid label{display:flex;flex-direction:column;gap:4px}
+.plan-cashflow-grid span{font-size:10px;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:0}
+.plan-cashflow-grid .inp{min-height:36px;padding:7px 9px;font-family:var(--font-d);font-weight:800}
+.plan-toolbar{
+  display:grid;
+  grid-template-columns:2fr 1fr 1.2fr 1fr 1fr;
+  gap:8px;
+  margin:10px 0 12px;
+}
+.plan-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.plan-note{font-size:11px;color:var(--text-3);margin:0 0 9px;line-height:1.45}
+.purchase-plan-table{min-width:1420px}
+.purchase-plan-table tbody tr.plan-cat-row td{
+  background:rgba(14,165,233,.09);
+  color:var(--text);
+  font-weight:900;
+  text-transform:uppercase;
+  font-size:10px;
+  letter-spacing:0;
+}
+.purchase-plan-table tbody tr.plan-cat-row:hover td{background:rgba(14,165,233,.11)}
+.plan-product{display:flex;flex-direction:column;gap:3px;min-width:260px}
+.plan-product strong{color:var(--text);font-size:13px;line-height:1.25}
+.plan-product span{font-size:11px;color:var(--text-3)}
+.plan-check{
+  width:18px;height:18px;accent-color:var(--navy);cursor:pointer;
+}
+.plan-qty{
+  width:76px;
+  min-height:32px;
+  padding:6px 8px;
+  text-align:right;
+  font-family:var(--font-d);
+  font-weight:800;
+}
+.plan-move{
+  width:30px;height:30px;padding:0;border-radius:8px;
+}
+.plan-move + .plan-move{margin-left:4px}
+.plan-cost-missing{color:var(--warn);font-weight:800;font-size:11px}
+.purchase-plan-row.is-out td{opacity:.56}
+.purchase-plan-row.is-in td{background:rgba(16,185,129,.04)}
+.purchase-plan-row.stage-hoy td{box-shadow:inset 4px 0 0 rgba(220,38,38,.75)}
+.purchase-plan-row.stage-semana td{box-shadow:inset 4px 0 0 rgba(234,179,8,.78)}
+.purchase-plan-row.stage-buenas td{box-shadow:inset 4px 0 0 rgba(249,115,22,.70)}
+.purchase-plan-row.stage-cotizar td{box-shadow:inset 4px 0 0 rgba(124,58,237,.70)}
+.purchase-plan-row.stage-pausar td{box-shadow:inset 4px 0 0 rgba(100,116,139,.45)}
+.plan-stage{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:92px;
+  min-height:24px;
+  padding:3px 7px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:900;
+  border:1px solid var(--border);
+  white-space:nowrap;
+}
+.plan-stage.hoy{background:rgba(220,38,38,.12);color:#b91c1c;border-color:rgba(220,38,38,.28)}
+.plan-stage.semana{background:rgba(234,179,8,.16);color:#854d0e;border-color:rgba(234,179,8,.30)}
+.plan-stage.buenas{background:rgba(249,115,22,.13);color:#c2410c;border-color:rgba(249,115,22,.28)}
+.plan-stage.cotizar{background:rgba(124,58,237,.13);color:#6d28d9;border-color:rgba(124,58,237,.26)}
+.plan-stage.pausar{background:rgba(100,116,139,.12);color:var(--text-2);border-color:rgba(100,116,139,.22)}
+.plan-pill{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:58px;
+  min-height:26px;
+  padding:4px 8px;
+  border-radius:999px;
+  background:rgba(16,185,129,.12);
+  color:#047857;
+  border:1px solid rgba(16,185,129,.24);
+  font-weight:900;
+}
+.plan-priority{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:64px;
+  min-height:24px;
+  padding:3px 7px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:800;
+  border:1px solid var(--border);
+}
+.plan-priority.alta{background:rgba(249,115,22,.12);color:#c2410c;border-color:rgba(249,115,22,.28)}
+.plan-priority.media{background:rgba(14,165,233,.12);color:#0369a1;border-color:rgba(14,165,233,.25)}
+.plan-priority.baja{background:rgba(148,163,184,.12);color:var(--text-2);border-color:rgba(148,163,184,.24)}
+@media(max-width:720px){
+  .purchase-plan-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plan-toolbar{grid-template-columns:1fr}
+  .plan-actions .btn{flex:1}
+  .purchase-plan-head{display:grid}
+  .purchase-plan-head .row-actions{width:100%}
+  .purchase-plan-head .row-actions .btn{flex:1}
+}
+
 /* ====================== MENSAJES / BANNERS ====================== */
 .msg{padding:11px 14px;border-radius:var(--r-xs);font-size:13px;font-weight:500;margin-bottom:12px}
 .msg-ok{background:var(--ok-bg);border:1px solid var(--ok-bd);color:#15803d}
@@ -371,6 +528,8 @@ tr:hover td{background:var(--surface-2)}
 .divider{height:1px;background:var(--border);margin:18px 0}
 .chip{display:inline-block;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700}
 .chip-est{background:var(--warn-bg);color:#b45309;border:1px solid var(--warn-bd)}
+.chip-info{background:var(--info-bg);color:var(--info);border:1px solid var(--info-bd)}
+.td-stack{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 
 /* ====================== MULTI-FOTO ====================== */
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin:2px 0 0}
@@ -447,6 +606,41 @@ tr:hover td{background:var(--surface-2)}
 .cmp-down{color:var(--err)}
 .cmp-flat{color:var(--text-3)}
 .cmp-prev{font-size:11px;color:var(--text-3);margin-top:3px}
+.analysis-story{display:grid;gap:14px}
+.analysis-hero{border:1px solid var(--border);border-radius:var(--r);background:linear-gradient(180deg,var(--surface),var(--surface-2));padding:18px;box-shadow:var(--shadow)}
+.analysis-kicker{font-size:10px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--text-3);margin-bottom:7px}
+.analysis-headline{font-family:var(--font-d);font-size:clamp(22px,3.1vw,32px);font-weight:800;line-height:1.08;color:var(--text);max-width:900px}
+.analysis-subheadline{margin-top:8px;font-size:13px;line-height:1.45;color:var(--text-2);max-width:920px}
+.analysis-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-top:14px}
+.analysis-summary-card{border:1px solid var(--border);border-radius:12px;padding:12px 13px;background:var(--surface)}
+.analysis-summary-card span{display:block;font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:6px}
+.analysis-summary-card strong{display:block;font-family:var(--font-d);font-size:20px;line-height:1.05;color:var(--text)}
+.analysis-summary-card small{display:block;margin-top:4px;color:var(--text-3);font-size:10px;line-height:1.35}
+.analysis-summary-card.warn{background:var(--warn-bg);border-color:var(--warn-bd)}
+.analysis-summary-card.warn strong{color:#92400e}
+.analysis-summary-card.danger{background:var(--err-bg);border-color:var(--err-bd)}
+.analysis-summary-card.danger strong{color:var(--err)}
+.analysis-summary-card.ok{background:var(--ok-bg);border-color:var(--ok-bd)}
+.analysis-summary-card.ok strong{color:var(--ok)}
+.analysis-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.analysis-panel{grid-column:span 12;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow);padding:16px}
+.analysis-panel.half{grid-column:span 6}
+.analysis-panel-title{font-family:var(--font-d);font-size:18px;font-weight:800;line-height:1.2;color:var(--text)}
+.analysis-panel-note{margin-top:5px;font-size:12px;color:var(--text-3);line-height:1.45}
+.analysis-chart-box{position:relative;height:290px;margin-top:10px}
+.analysis-chart-box.tall{height:340px}
+.analysis-mini-table{margin-top:12px;border-top:1px solid var(--border);padding-top:10px;display:grid;gap:7px}
+.analysis-mini-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;font-size:12px}
+.analysis-mini-row strong{color:var(--text)}
+.analysis-mini-row span{color:var(--text-2)}
+.analysis-mini-row b{font-family:var(--font-d);color:var(--text)}
+#view-analisis > .card,
+#view-analisis > .chart-grid{display:none}
+@media(max-width:860px){
+  .analysis-panel.half{grid-column:span 12}
+  .analysis-chart-box{height:250px}
+  .analysis-chart-box.tall{height:300px}
+}
 
 /* ====================== CHAT / ASISTENTE ====================== */
 .chat-box{display:flex;flex-direction:column;gap:12px}
@@ -595,11 +789,96 @@ tr:hover td{background:var(--surface-2)}
 /* Better chart container */
 .chart-box { position: relative; height: 260px; padding: 4px; }
 .chart-box.small { height: 140px; }
+.chart-box.purchase-sales-chart { height: 310px; }
+
+.purchase-sales-insight {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+.purchase-sales-metric {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: var(--r-xs);
+  padding: 10px 11px;
+  min-height: 74px;
+}
+.purchase-sales-metric span {
+  display: block;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 4px;
+}
+.purchase-sales-metric strong {
+  display: block;
+  font-family: var(--font-d);
+  font-size: 19px;
+  line-height: 1.05;
+  color: var(--text);
+}
+.purchase-sales-metric small {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--text-3);
+  line-height: 1.25;
+}
+.purchase-sales-metric.danger { background: var(--err-bg); border-color: var(--err-bd); }
+.purchase-sales-metric.danger strong { color: var(--err); }
+.purchase-sales-metric.warn { background: var(--warn-bg); border-color: var(--warn-bd); }
+.purchase-sales-metric.warn strong { color: #92400e; }
+.purchase-sales-metric.ok { background: var(--ok-bg); border-color: var(--ok-bd); }
+.purchase-sales-metric.ok strong { color: var(--ok); }
+.audit-badge {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.audit-badge.danger { background: var(--err-bg); border-color: var(--err-bd); color: var(--err); }
+.audit-badge.ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok); }
+.purchase-sales-breakdown {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 7px;
+  margin-top: 10px;
+  font-size: 11px;
+}
+.purchase-sales-source {
+  border: 1px solid var(--border);
+  border-radius: var(--r-xs);
+  padding: 8px 9px;
+  background: var(--surface);
+}
+.purchase-sales-source .source-label {
+  color: var(--text-3);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  font-size: 8px;
+}
+.purchase-sales-source .source-value {
+  margin-top: 2px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 800;
+  color: var(--text);
+}
 
 /* Responsive tweaks */
 @media (max-width: 720px) {
   .kpi-modern .value { font-size: 18px; }
   .chart-box { height: 200px; }
+  .chart-box.purchase-sales-chart { height: 260px; }
 }
 
 /* Last sync indicator */
@@ -767,6 +1046,22 @@ html.dark #header .range-pill.active { background:#f1f5f9; color:#1e3a8a; }
         </div>
       </div>
 
+      <!-- Purchase pressure audit -->
+      <div class="card p-4 mb-5" id="compras-ventas-section">
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+          <div>
+            <div class="font-bold text-sm tracking-tight">Compras vs ventas</div>
+            <div id="compras-ventas-subtitle" class="text-xs text-[var(--text-3)]">Historico mensual</div>
+          </div>
+          <div id="compras-ventas-badge" class="audit-badge">Cargando</div>
+        </div>
+        <div id="compras-ventas-insight" class="purchase-sales-insight">
+          <div class="purchase-sales-metric"><span>Estado</span><strong>...</strong><small>Calculando historico</small></div>
+        </div>
+        <div class="chart-box purchase-sales-chart"><canvas id="chart-compras-ventas"></canvas></div>
+        <div id="compras-ventas-breakdown" class="purchase-sales-breakdown"></div>
+      </div>
+
       <!-- Hourly chart (#3) - only shown if data has hora -->
       <div class="card p-4 mb-3 hidden" id="hourly-section">
         <div class="font-bold text-sm tracking-tight mb-2">Ventas por hora del día</div>
@@ -885,6 +1180,71 @@ html.dark #header .range-pill.active { background:#f1f5f9; color:#1e3a8a; }
         </div>
         <div id="compra-foto-msg" style="margin-top:12px"></div>
         <div id="compra-form-wrap" class="hidden"></div>
+      </div>
+
+      <div class="card purchase-plan-card">
+        <div class="card-title purchase-plan-head">
+          <div>
+            <h2 class="h2">Plan semanal de compras</h2>
+            <div id="plan-compras-subtitle" class="muted">Ventas reales de este anio, agrupadas por producto y categoria.</div>
+          </div>
+          <span class="row-actions">
+            <button class="btn btn-sm btn-ghost no-print" onclick="exportarPlanComprasExcel()">Exportar pedido</button>
+            <button class="btn btn-sm btn-navy" onclick="cargarPlanCompras()">Actualizar</button>
+          </span>
+        </div>
+        <div id="plan-compras-msg"></div>
+        <div id="plan-compras-summary" class="purchase-plan-summary">
+          <div class="loading-state">Calculando plan semanal...</div>
+        </div>
+        <div class="plan-cashflow no-print">
+          <div class="plan-cashflow-head">
+            <div>
+              <div class="plan-cashflow-title">Flujo de caja para autorizar compra</div>
+              <div id="plan-flujo-status" class="plan-cashflow-status">Usa ventas esperadas menos reserva para separar el pedido por tramos.</div>
+            </div>
+            <button class="btn btn-sm btn-ghost" type="button" onclick="restaurarFlujoPlan()">Restaurar supuestos</button>
+          </div>
+          <div class="plan-cashflow-grid">
+            <label><span>Venta normal</span><input id="plan-flujo-venta-normal" class="inp" type="number" min="0" step="100" oninput="actualizarFlujoPlan()"></label>
+            <label><span>Dias normales</span><input id="plan-flujo-dias-normal" class="inp" type="number" min="0" step="1" oninput="actualizarFlujoPlan()"></label>
+            <label><span>Venta buena</span><input id="plan-flujo-venta-buena" class="inp" type="number" min="0" step="100" oninput="actualizarFlujoPlan()"></label>
+            <label><span>Dias buenos</span><input id="plan-flujo-dias-bueno" class="inp" type="number" min="0" step="1" oninput="actualizarFlujoPlan()"></label>
+            <label><span>Reserva gastos</span><input id="plan-flujo-reserva" class="inp" type="number" min="0" step="500" oninput="actualizarFlujoPlan()"></label>
+            <label><span>Tope compra hoy</span><input id="plan-flujo-tope-hoy" class="inp" type="number" min="0" step="500" oninput="actualizarFlujoPlan()"></label>
+          </div>
+        </div>
+        <div class="plan-toolbar no-print">
+          <input id="plan-q" class="inp" type="search" placeholder="Buscar producto o clave" oninput="renderPlanCompras()">
+          <select id="plan-alcance" class="inp" onchange="aplicarAlcancePlan(this.value)">
+            <option value="alta_media">Alta y media</option>
+            <option value="alta">Solo alta</option>
+            <option value="todos">Todos con compra</option>
+            <option value="seleccionados">Solo seleccionados</option>
+          </select>
+          <select id="plan-categoria" class="inp" onchange="renderPlanCompras()">
+            <option value="">Todas las categorias</option>
+          </select>
+          <select id="plan-prioridad" class="inp" onchange="renderPlanCompras()">
+            <option value="">Todas las prioridades</option>
+            <option value="alta">Alta rotacion</option>
+            <option value="media">Media</option>
+            <option value="baja">Baja</option>
+          </select>
+          <select id="plan-costo" class="inp" onchange="renderPlanCompras()">
+            <option value="">Todos los costos</option>
+            <option value="con">Con costo</option>
+            <option value="sin">Sin costo</option>
+          </select>
+        </div>
+        <div class="plan-actions no-print">
+          <button class="btn btn-sm btn-ghost" onclick="seleccionarPresetPlan('alta_media')">Seleccionar alta/media</button>
+          <button class="btn btn-sm btn-ghost" onclick="seleccionarPresetPlan('alta')">Seleccionar solo alta</button>
+          <button class="btn btn-sm btn-ghost" onclick="seleccionarPlanVisible(true)">Poner visibles</button>
+          <button class="btn btn-sm btn-ghost" onclick="seleccionarPlanVisible(false)">Quitar visibles</button>
+          <button class="btn btn-sm btn-ghost" onclick="restaurarCantidadesPlan()">Restaurar piezas</button>
+        </div>
+        <div id="plan-compras-list"><div class="loading-state">Cargando plan...</div></div>
       </div>
 
       <div class="card">
@@ -1007,6 +1367,56 @@ html.dark #header .range-pill.active { background:#f1f5f9; color:#1e3a8a; }
       </div>
 
       <div id="analisis-msg" style="margin-top:14px"></div>
+
+      <div class="analysis-story" style="margin-top:14px">
+        <div class="analysis-hero">
+          <div class="analysis-kicker">Resumen ejecutivo</div>
+          <div class="analysis-headline" id="analysis-headline">Cargando conclusion del periodo...</div>
+          <div class="analysis-subheadline" id="analysis-subheadline">Preparando historia ejecutiva con ventas, compras, gastos y proyeccion.</div>
+          <div class="analysis-summary-grid" id="analysis-summary-grid">
+            <div class="analysis-summary-card"><span>Estado</span><strong>...</strong><small>Cargando analisis</small></div>
+          </div>
+        </div>
+
+        <div class="analysis-grid">
+          <div class="analysis-panel half">
+            <div class="analysis-panel-title">La utilidad del periodo se explica por cuatro bloques: ventas, compras, gastos y nomina</div>
+            <div class="analysis-panel-note">Lectura tipo puente para ver de que lado se esta yendo la caja operativa.</div>
+            <div class="analysis-chart-box"><canvas id="chart-analisis-bridge"></canvas></div>
+            <div class="cmp-grid" id="cmp-grid">
+              <div class="loading-state" style="grid-column:1/-1">Cargando...</div>
+            </div>
+          </div>
+
+          <div class="analysis-panel half">
+            <div class="analysis-panel-title">La presion de compras viene de pocos bloques y debe separarse antes de tocar la regla de negocio</div>
+            <div class="analysis-panel-note">Desglose por compras manuales, inventario SICAR, ajustes olvidados y existencias negativas.</div>
+            <div class="analysis-chart-box"><canvas id="chart-analisis-sources"></canvas></div>
+            <div id="analysis-source-table" class="analysis-mini-table">
+              <div class="loading-state">Cargando...</div>
+            </div>
+          </div>
+
+          <div class="analysis-panel">
+            <div class="analysis-panel-title" id="analysis-trend-title">Compras vs ventas del periodo</div>
+            <div class="analysis-panel-note" id="analysis-trend-note">Serie comparativa para encontrar cuando se rompe la relacion compras / ventas.</div>
+            <div class="analysis-chart-box tall"><canvas id="chart-analisis-trend"></canvas></div>
+          </div>
+
+          <div class="analysis-panel half">
+            <div class="analysis-panel-title">La proyeccion de cierre marca el tamano del problema si no cambian las compras</div>
+            <div class="analysis-panel-note">Run-rate del mes actual con foco en ventas y utilidad proyectada.</div>
+            <div id="proyeccion-box"><div class="loading-state">Cargando...</div></div>
+          </div>
+
+          <div class="analysis-panel half">
+            <div class="analysis-panel-title">Los proveedores y gastos muestran donde concentrar revision operativa</div>
+            <div class="analysis-panel-note">Ranking del periodo para revisar si la presion viene por mezcla, abastecimiento o gasto fijo.</div>
+            <div id="top-proveedores"><div class="loading-state">Cargando...</div></div>
+            <div id="top-categorias" style="margin-top:12px"><div class="loading-state">Cargando...</div></div>
+          </div>
+        </div>
+      </div>
 
       <div class="card" style="margin-top:14px">
         <div class="card-title"><h2 class="h2">Período actual vs anterior</h2></div>
@@ -1443,6 +1853,24 @@ const filtros = {
   nomina:  { q:'', cat:'', desde:'', hasta:'' },
 };
 
+const RAW_OCR_SICAR_PREFIX = 'sicar_inventory:';
+const RAW_OCR_SICAR_FORGOTTEN_PREFIX = 'sicar_inventory_forgotten:';
+const RAW_OCR_NEGATIVE_STOCK_PREFIX = 'sicar_negative_stock:';
+
+function compraAutomaticaMeta(fila){
+  const raw = String((fila && fila.raw_ocr) || '');
+  if(raw.indexOf(RAW_OCR_SICAR_FORGOTTEN_PREFIX) === 0){
+    return { badge:'Ajuste mensual', categoria:'Ajuste compras olvidadas' };
+  }
+  if(raw.indexOf(RAW_OCR_NEGATIVE_STOCK_PREFIX) === 0){
+    return { badge:'Existencia negativa', categoria:'Existencia negativa SICAR' };
+  }
+  if(raw.indexOf(RAW_OCR_SICAR_PREFIX) === 0){
+    return { badge:'Inventario SICAR', categoria:'Inventario automatico SICAR' };
+  }
+  return null;
+}
+
 /* Aplica filtros de UI a las filas en cache */
 function filtrarFilas(tabla){
   const f = filtros[tabla];
@@ -1516,14 +1944,30 @@ function renderLista(tabla, contenedorId, editable){
   if(editable) html += '<th class="no-print" style="text-align:right">Acciones</th>';
   html += '</tr></thead><tbody>';
   filas.forEach(f => {
+    const autoMeta = tabla === 'compras' ? compraAutomaticaMeta(f) : null;
     html += '<tr>';
     columnas.forEach(c => {
       let v = f[c.key];
       if(c.num){ html += '<td class="td-num">' + mxn(v) + '</td>'; }
-      else { html += '<td' + (c.strong ? ' class="td-strong"' : '') + '>' + esc(v ?? '') + '</td>'; }
+      else {
+        let cellHtml = esc(v ?? '');
+        if(autoMeta && c.key === 'proveedor'){
+          cellHtml = '<div class="td-stack"><span>' + esc(v ?? '') + '</span><span class="chip chip-info">' + esc(autoMeta.badge) + '</span></div>';
+        }else if(autoMeta && c.key === 'categoria'){
+          cellHtml = esc(autoMeta.categoria);
+        }
+        html += '<td' + (c.strong ? ' class="td-strong"' : '') + '>' + cellHtml + '</td>';
+      }
     });
     if(editable){
       const id = esc(f.id ?? '');
+      if(autoMeta){
+        html += '<td class="td-acc no-print"><div class="td-stack"><span class="muted">Automatico</span>' +
+          '<span class="chip chip-info">' + esc(autoMeta.badge) + '</span>' +
+          '</div></td>';
+        html += '</tr>';
+        return;
+      }
       if(f.virtual || String(f.id || '').indexOf('auto:') === 0){
         html += '<td class="td-acc no-print"><span class="muted">Automático</span></td>';
         html += '</tr>';
@@ -1568,8 +2012,652 @@ function limpiarFiltros(tabla, contenedorId){
   renderLista(tabla, contenedorId, true);
 }
 
+/* ---------- Plan semanal de compras por ventas historicas ---------- */
+let planComprasCache = {
+  productos: [],
+  categorias: [],
+  resumen: null,
+  filtros: null,
+  detalle_disponible: true,
+};
+const PLAN_PEDIDO_KEY = 'sc_plan_compras_pedido_v1';
+const PLAN_FLUJO_KEY = 'sc_plan_compras_flujo_v1';
+const PLAN_FLUJO_DEFAULT = {
+  ventaNormal: 5500,
+  diasNormal: 5,
+  ventaBuena: 9500,
+  diasBueno: 2,
+  reserva: 15000,
+  topeHoy: 15000,
+};
+let planPedidoState = { incluidos:{}, cantidades:{}, orden:[] };
+let planFlujoState = cargarFlujoPlanGuardado();
+let planVisibleKeys = [];
+
+function planNum(n, dec=0){
+  const v = Number(n);
+  if(!isFinite(v)) return '0';
+  return v.toLocaleString('es-MX', { minimumFractionDigits:dec, maximumFractionDigits:dec });
+}
+
+function planR2(n){
+  const v = Number(n);
+  return isFinite(v) ? Math.round(v * 100) / 100 : 0;
+}
+
+function planTexto(s){
+  return String(s || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+function prioridadLabel(p){
+  if(p === 'alta') return 'Alta';
+  if(p === 'media') return 'Media';
+  return 'Baja';
+}
+
+function jsArg(v){
+  return esc(JSON.stringify(String(v ?? '')));
+}
+
+function planKey(p){
+  return [p.clave || '', p.producto || '', p.categoria || ''].join('|');
+}
+
+function planItemByKey(k){
+  return (planComprasCache.productos || []).find(p => planKey(p) === k) || null;
+}
+
+function normalizarFlujoPlan(raw){
+  const src = Object.assign({}, PLAN_FLUJO_DEFAULT, raw || {});
+  return {
+    ventaNormal: Math.max(0, planR2(src.ventaNormal)),
+    diasNormal: Math.max(0, planR2(src.diasNormal)),
+    ventaBuena: Math.max(0, planR2(src.ventaBuena)),
+    diasBueno: Math.max(0, planR2(src.diasBueno)),
+    reserva: Math.max(0, planR2(src.reserva)),
+    topeHoy: Math.max(0, planR2(src.topeHoy)),
+  };
+}
+
+function cargarFlujoPlanGuardado(){
+  try{
+    const raw = localStorage.getItem(PLAN_FLUJO_KEY);
+    return normalizarFlujoPlan(raw ? JSON.parse(raw) : null);
+  }catch(_){
+    return normalizarFlujoPlan();
+  }
+}
+
+function guardarFlujoPlan(){
+  try{ localStorage.setItem(PLAN_FLUJO_KEY, JSON.stringify(planFlujoState)); }catch(_){}
+}
+
+function setFlujoInput(id, value){
+  const el = $(id);
+  if(el && document.activeElement !== el) el.value = String(value);
+}
+
+function sincronizarFlujoInputs(){
+  setFlujoInput('plan-flujo-venta-normal', planFlujoState.ventaNormal);
+  setFlujoInput('plan-flujo-dias-normal', planFlujoState.diasNormal);
+  setFlujoInput('plan-flujo-venta-buena', planFlujoState.ventaBuena);
+  setFlujoInput('plan-flujo-dias-bueno', planFlujoState.diasBueno);
+  setFlujoInput('plan-flujo-reserva', planFlujoState.reserva);
+  setFlujoInput('plan-flujo-tope-hoy', planFlujoState.topeHoy);
+}
+
+function leerFlujoInputs(){
+  const val = (id, fallback) => {
+    const el = $(id);
+    const n = Number(el ? el.value : fallback);
+    return isFinite(n) ? n : fallback;
+  };
+  return normalizarFlujoPlan({
+    ventaNormal: val('plan-flujo-venta-normal', planFlujoState.ventaNormal),
+    diasNormal: val('plan-flujo-dias-normal', planFlujoState.diasNormal),
+    ventaBuena: val('plan-flujo-venta-buena', planFlujoState.ventaBuena),
+    diasBueno: val('plan-flujo-dias-bueno', planFlujoState.diasBueno),
+    reserva: val('plan-flujo-reserva', planFlujoState.reserva),
+    topeHoy: val('plan-flujo-tope-hoy', planFlujoState.topeHoy),
+  });
+}
+
+function actualizarFlujoPlan(){
+  planFlujoState = leerFlujoInputs();
+  guardarFlujoPlan();
+  renderPlanCompras();
+}
+
+function restaurarFlujoPlan(){
+  planFlujoState = normalizarFlujoPlan();
+  guardarFlujoPlan();
+  sincronizarFlujoInputs();
+  renderPlanCompras();
+}
+
+function resumenFlujoCajaPlan(){
+  const ventaSemanal = planR2((planFlujoState.ventaNormal * planFlujoState.diasNormal) + (planFlujoState.ventaBuena * planFlujoState.diasBueno));
+  const disponibleCompras = Math.max(0, planR2(ventaSemanal - planFlujoState.reserva));
+  const presupuestoHoy = Math.max(0, planR2(Math.min(disponibleCompras, planFlujoState.topeHoy)));
+  return Object.assign({}, planFlujoState, {
+    ventaSemanal,
+    disponibleCompras,
+    presupuestoHoy,
+  });
+}
+
+function cargarPedidoPlanGuardado(){
+  try{
+    const raw = localStorage.getItem(PLAN_PEDIDO_KEY);
+    if(!raw) return { incluidos:{}, cantidades:{}, orden:[] };
+    const parsed = JSON.parse(raw);
+    return {
+      incluidos: parsed && parsed.incluidos && typeof parsed.incluidos === 'object' ? parsed.incluidos : {},
+      cantidades: parsed && parsed.cantidades && typeof parsed.cantidades === 'object' ? parsed.cantidades : {},
+      orden: Array.isArray(parsed && parsed.orden) ? parsed.orden : [],
+    };
+  }catch(_){
+    return { incluidos:{}, cantidades:{}, orden:[] };
+  }
+}
+
+function guardarPedidoPlan(){
+  try{ localStorage.setItem(PLAN_PEDIDO_KEY, JSON.stringify(planPedidoState)); }catch(_){}
+}
+
+function planQty(p){
+  const k = planKey(p);
+  const custom = Number(planPedidoState.cantidades[k]);
+  if(isFinite(custom) && custom >= 0) return custom;
+  return Number(p.compra_sugerida_semana || 0);
+}
+
+function planIncluido(p){
+  return planPedidoState.incluidos[planKey(p)] === true;
+}
+
+function planCostoSemanaEditado(p){
+  const costo = Number(p.costo_unitario);
+  if(!isFinite(costo) || costo <= 0) return null;
+  return Math.round(costo * planQty(p) * 100) / 100;
+}
+
+function planCostoUnitarioNum(p){
+  const costo = Number(p.costo_unitario);
+  return isFinite(costo) && costo > 0 ? planR2(costo) : null;
+}
+
+function planVentaPotencial(p, qty){
+  const precio = Number(p.precio_promedio);
+  const piezas = Number(qty);
+  if(!isFinite(precio) || precio <= 0 || !isFinite(piezas) || piezas <= 0) return 0;
+  return planR2(precio * piezas);
+}
+
+function planUtilidadBruta(p, qty){
+  const costo = planCostoUnitarioNum(p);
+  if(costo === null) return null;
+  return planR2(planVentaPotencial(p, qty) - (costo * Number(qty || 0)));
+}
+
+function planTramoLabel(k){
+  if(k === 'hoy') return 'Comprar hoy';
+  if(k === 'semana') return 'Esta semana';
+  if(k === 'buenas') return 'Ventas buenas';
+  if(k === 'cotizar') return 'Cotizar costo';
+  return 'Pausar';
+}
+
+function planStageHtml(k){
+  const key = k || 'pausar';
+  return '<span class="plan-stage ' + esc(key) + '">' + esc(planTramoLabel(key)) + '</span>';
+}
+
+function planScoreCompra(r){
+  const prioridad = r.prioridad === 'alta' ? 3 : (r.prioridad === 'media' ? 2 : 1);
+  const confianza = r.costo_confianza === 'alta' ? 3 : (r.costo_confianza === 'media' ? 2 : 1);
+  const margen = r.costoPlan > 0 ? Math.max(-1, (r.utilidadPlan || 0) / r.costoPlan) : 0;
+  return (prioridad * 100000) + (confianza * 10000) + (margen * 1000) + (Number(r.piezas_semana || 0) * 100) + Math.max(0, r.utilidadPlan || 0);
+}
+
+function asignarPiezasPorPresupuesto(r, disponible){
+  if(!r.costoUnitario || disponible < r.costoUnitario || r.qtyRestante <= 0) return 0;
+  const maxPiezas = Math.floor((disponible + 0.0001) / r.costoUnitario);
+  return Math.max(0, Math.min(r.qtyRestante, maxPiezas));
+}
+
+function calcularPlanFlujo(){
+  const flujo = resumenFlujoCajaPlan();
+  const records = productosPedidoPlan().map(p => {
+    const qtyPlan = Math.max(0, planR2(planQty(p)));
+    const costoUnitario = planCostoUnitarioNum(p);
+    const costoPlan = costoUnitario === null ? null : planR2(costoUnitario * qtyPlan);
+    const ventaPlan = planVentaPotencial(p, qtyPlan);
+    const utilidadPlan = costoUnitario === null ? null : planR2(ventaPlan - (costoUnitario * qtyPlan));
+    return {
+      key: planKey(p),
+      producto: p,
+      categoria: p.categoria || 'Sin categoria',
+      nombre: p.producto || '',
+      clave: p.clave || '',
+      prioridad: p.prioridad || 'baja',
+      piezas_semana: Number(p.piezas_semana || 0),
+      costo_confianza: p.costo_confianza || 'sin_costo',
+      qtyPlan,
+      qtyRestante: qtyPlan,
+      costoUnitario,
+      costoPlan,
+      ventaPlan,
+      utilidadPlan,
+      qtyHoy: 0,
+      costoHoy: 0,
+      ventaHoy: 0,
+      utilidadHoy: 0,
+      qtySemana: 0,
+      costoSemanaAut: 0,
+      qtyBuenas: 0,
+      costoBuenas: 0,
+      qtyPausar: 0,
+      costoPausar: 0,
+      tramo: costoUnitario === null ? 'cotizar' : 'pausar',
+    };
+  });
+
+  const conCosto = records
+    .filter(r => r.costoUnitario !== null && r.qtyPlan > 0)
+    .sort((a, b) => planScoreCompra(b) - planScoreCompra(a));
+
+  let restanteHoy = flujo.presupuestoHoy;
+  conCosto.forEach(r => {
+    const qty = asignarPiezasPorPresupuesto(r, restanteHoy);
+    if(qty > 0){
+      r.qtyHoy = planR2(qty);
+      r.costoHoy = planR2(qty * r.costoUnitario);
+      r.ventaHoy = planVentaPotencial(r.producto, qty);
+      r.utilidadHoy = planUtilidadBruta(r.producto, qty) || 0;
+      r.qtyRestante = planR2(r.qtyRestante - qty);
+      restanteHoy = planR2(restanteHoy - r.costoHoy);
+    }
+  });
+
+  const costoHoyTotal = records.reduce((sum, r) => planR2(sum + r.costoHoy), 0);
+  let restanteSemana = Math.max(0, planR2(flujo.disponibleCompras - costoHoyTotal));
+  conCosto.forEach(r => {
+    const qty = asignarPiezasPorPresupuesto(r, restanteSemana);
+    if(qty > 0){
+      r.qtySemana = planR2(qty);
+      r.costoSemanaAut = planR2(qty * r.costoUnitario);
+      r.qtyRestante = planR2(r.qtyRestante - qty);
+      restanteSemana = planR2(restanteSemana - r.costoSemanaAut);
+    }
+  });
+
+  records.forEach(r => {
+    if(r.costoUnitario === null){
+      r.tramo = 'cotizar';
+      return;
+    }
+    if(r.qtyRestante > 0){
+      if((r.utilidadPlan || 0) > 0 && r.prioridad !== 'baja'){
+        r.qtyBuenas = r.qtyRestante;
+        r.costoBuenas = planR2(r.qtyBuenas * r.costoUnitario);
+      }else{
+        r.qtyPausar = r.qtyRestante;
+        r.costoPausar = planR2(r.qtyPausar * r.costoUnitario);
+      }
+    }
+    r.tramo = r.qtyHoy > 0 ? 'hoy'
+      : (r.qtySemana > 0 ? 'semana'
+      : (r.qtyBuenas > 0 ? 'buenas' : 'pausar'));
+  });
+
+  const totales = records.reduce((acc, r) => {
+    acc.productos += 1;
+    acc.piezas += r.qtyPlan;
+    if(r.costoPlan !== null){
+      acc.costoPlan = planR2(acc.costoPlan + r.costoPlan);
+      acc.conCosto += 1;
+    }else{
+      acc.sinCosto += 1;
+    }
+    if(r.qtyHoy > 0){
+      acc.productosHoy += 1;
+      acc.piezasHoy = planR2(acc.piezasHoy + r.qtyHoy);
+      acc.costoHoy = planR2(acc.costoHoy + r.costoHoy);
+      acc.ventaHoy = planR2(acc.ventaHoy + r.ventaHoy);
+      acc.utilidadHoy = planR2(acc.utilidadHoy + r.utilidadHoy);
+    }
+    if(r.qtySemana > 0){
+      acc.productosSemana += 1;
+      acc.costoSemana = planR2(acc.costoSemana + r.costoSemanaAut);
+    }
+    if(r.qtyBuenas > 0){
+      acc.productosBuenas += 1;
+      acc.costoBuenas = planR2(acc.costoBuenas + r.costoBuenas);
+    }
+    if(r.tramo === 'cotizar') acc.cotizar += 1;
+    if(r.tramo === 'pausar') acc.pausar += 1;
+    if(r.prioridad === 'alta') acc.alta += 1;
+    if(r.prioridad === 'media') acc.media += 1;
+    return acc;
+  }, {
+    productos:0,piezas:0,costoPlan:0,conCosto:0,sinCosto:0,
+    productosHoy:0,piezasHoy:0,costoHoy:0,ventaHoy:0,utilidadHoy:0,
+    productosSemana:0,costoSemana:0,productosBuenas:0,costoBuenas:0,
+    cotizar:0,pausar:0,alta:0,media:0,
+  });
+  const porKey = new Map(records.map(r => [r.key, r]));
+  return { flujo, records, porKey, totales };
+}
+
+function productosPedidoPlan(){
+  const productos = planComprasCache.productos || [];
+  const porKey = new Map(productos.map(p => [planKey(p), p]));
+  const usados = new Set();
+  const ordenados = [];
+  (planPedidoState.orden || []).forEach(k => {
+    const p = porKey.get(k);
+    if(p && planIncluido(p)){
+      usados.add(k);
+      ordenados.push(p);
+    }
+  });
+  productos.forEach(p => {
+    const k = planKey(p);
+    if(!usados.has(k) && planIncluido(p)) ordenados.push(p);
+  });
+  return ordenados.filter(p => planQty(p) > 0);
+}
+
+function inicializarPedidoPlan(){
+  const guardado = cargarPedidoPlanGuardado();
+  const productos = planComprasCache.productos || [];
+  const keysActuales = new Set(productos.map(planKey));
+  planPedidoState = { incluidos:{}, cantidades:{}, orden:[] };
+  productos.forEach(p => {
+    const k = planKey(p);
+    const tieneGuardado = Object.prototype.hasOwnProperty.call(guardado.incluidos, k);
+    const defaultIn = (p.prioridad === 'alta' || p.prioridad === 'media') && Number(p.compra_sugerida_semana || 0) > 0;
+    planPedidoState.incluidos[k] = tieneGuardado ? guardado.incluidos[k] === true : defaultIn;
+    const q = Number(guardado.cantidades[k]);
+    planPedidoState.cantidades[k] = isFinite(q) && q >= 0 ? q : Number(p.compra_sugerida_semana || 0);
+  });
+  guardado.orden.forEach(k => { if(keysActuales.has(k)) planPedidoState.orden.push(k); });
+  productos.forEach(p => {
+    const k = planKey(p);
+    if(planPedidoState.incluidos[k] && !planPedidoState.orden.includes(k)) planPedidoState.orden.push(k);
+  });
+  guardarPedidoPlan();
+}
+
+function resumenPedidoPlan(){
+  return productosPedidoPlan().reduce((acc, p) => {
+    const qty = planQty(p);
+    acc.productos += 1;
+    acc.piezas += qty;
+    const costo = planCostoSemanaEditado(p);
+    if(costo !== null){
+      acc.costo += costo;
+      acc.conCosto += 1;
+    }else{
+      acc.sinCosto += 1;
+    }
+    if(p.prioridad === 'alta') acc.alta += 1;
+    if(p.prioridad === 'media') acc.media += 1;
+    return acc;
+  }, { productos:0, piezas:0, costo:0, conCosto:0, sinCosto:0, alta:0, media:0 });
+}
+
+function planResumenCard(k, v, s){
+  return '<div class="plan-kpi"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div><div class="s">' + esc(s) + '</div></div>';
+}
+
+function renderPlanFlujoStatus(plan){
+  sincronizarFlujoInputs();
+  const box = $('plan-flujo-status');
+  if(!box) return;
+  const t = plan.totales || {};
+  const f = plan.flujo || {};
+  const pctPlan = f.ventaSemanal > 0 ? ((t.costoPlan || 0) / f.ventaSemanal * 100) : 0;
+  const pctHoy = f.ventaSemanal > 0 ? ((t.costoHoy || 0) / f.ventaSemanal * 100) : 0;
+  const restante = Math.max(0, planR2((f.disponibleCompras || 0) - (t.costoHoy || 0)));
+  box.textContent = 'Plan completo: ' + planNum(pctPlan, 1) + '% de venta semanal. Compra hoy: ' + planNum(pctHoy, 1) + '%; queda ' + mxn(restante) + ' para semana si se cubre reserva.';
+}
+
+function renderPlanResumen(){
+  const box = $('plan-compras-summary');
+  if(!box) return;
+  const plan = calcularPlanFlujo();
+  renderPlanFlujoStatus(plan);
+  const p = plan.totales;
+  const f = plan.flujo;
+  box.innerHTML =
+    planResumenCard('Plan completo', mxn(p.costoPlan), planNum(p.productos) + ' productos | ' + planNum(p.sinCosto) + ' sin costo') +
+    planResumenCard('Venta semana', mxn(f.ventaSemanal), planNum(f.diasNormal + f.diasBueno, 0) + ' dias estimados') +
+    planResumenCard('Reserva', mxn(f.reserva), 'nomina, luz y gastos') +
+    planResumenCard('Disponible compras', mxn(f.disponibleCompras), f.disponibleCompras >= p.costoPlan ? 'cubre plan completo' : 'hay que comprar por tramos') +
+    planResumenCard('Comprar hoy', mxn(p.costoHoy), planNum(p.productosHoy) + ' productos | ' + planNum(p.piezasHoy) + ' piezas') +
+    planResumenCard('Utilidad hoy', mxn(p.utilidadHoy), mxn(p.ventaHoy) + ' venta potencial');
+}
+
+function actualizarCategoriasPlan(){
+  const sel = $('plan-categoria');
+  if(!sel) return;
+  const actual = sel.value;
+  const cats = Array.from(new Set((planComprasCache.productos || []).map(p => p.categoria || 'Sin categoria')))
+    .sort((a, b) => a.localeCompare(b, 'es'));
+  sel.innerHTML = '<option value="">Todas las categorias</option>' +
+    cats.map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('');
+  sel.value = cats.includes(actual) ? actual : '';
+}
+
+function planComprasFiltrados(){
+  const q = planTexto(($('plan-q') || {}).value || '');
+  const categoria = (($('plan-categoria') || {}).value || '').trim();
+  const prioridad = (($('plan-prioridad') || {}).value || '').trim();
+  const costoFiltro = (($('plan-costo') || {}).value || '').trim();
+  const alcance = (($('plan-alcance') || {}).value || 'alta_media').trim();
+  let base = alcance === 'seleccionados' ? productosPedidoPlan() : (planComprasCache.productos || []);
+  if(alcance === 'alta') base = base.filter(p => p.prioridad === 'alta' && Number(p.compra_sugerida_semana || 0) > 0);
+  if(alcance === 'alta_media') base = base.filter(p => (p.prioridad === 'alta' || p.prioridad === 'media') && Number(p.compra_sugerida_semana || 0) > 0);
+  if(alcance === 'todos') base = base.filter(p => Number(p.compra_sugerida_semana || 0) > 0);
+  return base.filter(p => {
+    if(categoria && p.categoria !== categoria) return false;
+    if(prioridad && p.prioridad !== prioridad) return false;
+    if(costoFiltro === 'con' && p.costo_unitario === null) return false;
+    if(costoFiltro === 'sin' && p.costo_unitario !== null) return false;
+    if(q){
+      const t = planTexto([p.producto, p.clave, p.categoria].join(' '));
+      if(!t.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function setPlanIncluido(k, incluido){
+  const p = planItemByKey(k);
+  if(!p) return;
+  planPedidoState.incluidos[k] = !!incluido;
+  if(planPedidoState.cantidades[k] === undefined) planPedidoState.cantidades[k] = Number(p.compra_sugerida_semana || 0);
+  if(incluido && !planPedidoState.orden.includes(k)) planPedidoState.orden.push(k);
+  guardarPedidoPlan();
+  renderPlanCompras();
+}
+
+function setPlanCantidad(k, valor){
+  const qty = Math.max(0, Math.round((Number(valor) || 0) * 100) / 100);
+  planPedidoState.cantidades[k] = qty;
+  if(qty > 0) planPedidoState.incluidos[k] = true;
+  guardarPedidoPlan();
+  renderPlanCompras();
+}
+
+function moverPlan(k, dir){
+  const orden = planPedidoState.orden.filter(x => planPedidoState.incluidos[x] === true);
+  const idx = orden.indexOf(k);
+  const next = idx + dir;
+  if(idx < 0 || next < 0 || next >= orden.length) return;
+  const tmp = orden[idx];
+  orden[idx] = orden[next];
+  orden[next] = tmp;
+  const resto = planPedidoState.orden.filter(x => !orden.includes(x));
+  planPedidoState.orden = orden.concat(resto);
+  guardarPedidoPlan();
+  if($('plan-alcance')) $('plan-alcance').value = 'seleccionados';
+  renderPlanCompras();
+}
+
+function aplicarAlcancePlan(valor){
+  renderPlanCompras();
+}
+
+function seleccionarPresetPlan(valor){
+  const productos = planComprasCache.productos || [];
+  if(valor === 'alta' || valor === 'alta_media' || valor === 'todos'){
+    productos.forEach(p => {
+      const k = planKey(p);
+      const compra = Number(p.compra_sugerida_semana || 0) > 0;
+      planPedidoState.incluidos[k] = compra && (
+        valor === 'todos' ||
+        (valor === 'alta' && p.prioridad === 'alta') ||
+        (valor === 'alta_media' && (p.prioridad === 'alta' || p.prioridad === 'media'))
+      );
+      if(planPedidoState.cantidades[k] === undefined) planPedidoState.cantidades[k] = Number(p.compra_sugerida_semana || 0);
+    });
+    planPedidoState.orden = productos.filter(p => planPedidoState.incluidos[planKey(p)]).map(planKey);
+    guardarPedidoPlan();
+  }
+  if($('plan-alcance')) $('plan-alcance').value = 'seleccionados';
+  renderPlanCompras();
+}
+
+function seleccionarPlanVisible(incluir){
+  const visibles = planVisibleKeys.map(planItemByKey).filter(Boolean);
+  visibles.forEach(p => {
+    const k = planKey(p);
+    planPedidoState.incluidos[k] = !!incluir;
+    if(incluir && !planPedidoState.orden.includes(k)) planPedidoState.orden.push(k);
+  });
+  guardarPedidoPlan();
+  renderPlanCompras();
+}
+
+function restaurarCantidadesPlan(){
+  (planComprasCache.productos || []).forEach(p => {
+    planPedidoState.cantidades[planKey(p)] = Number(p.compra_sugerida_semana || 0);
+  });
+  guardarPedidoPlan();
+  renderPlanCompras();
+}
+
+function renderPlanCompras(){
+  const cont = $('plan-compras-list');
+  if(!cont) return;
+  renderPlanResumen();
+  if(!planComprasCache.detalle_disponible){
+    planVisibleKeys = [];
+    cont.innerHTML = '<div class="empty-state">Falta la tabla ventas_articulos. Cuando el bridge mande detalle por articulo, aqui se arma el plan.</div>';
+    return;
+  }
+  const filas = planComprasFiltrados();
+  if(!filas.length){
+    planVisibleKeys = [];
+    cont.innerHTML = '<div class="empty-state">Ningun producto coincide con los filtros.</div>';
+    return;
+  }
+  const planFlujo = calcularPlanFlujo();
+
+  const maxRows = 700;
+  const visibles = filas.slice(0, maxRows);
+  planVisibleKeys = visibles.map(planKey);
+  let html = '';
+  if(filas.length > maxRows){
+    html += '<p class="plan-note">Mostrando ' + maxRows + ' de ' + filas.length + ' productos. El Excel exporta el pedido seleccionado con tramos de flujo de caja.</p>';
+  }else{
+    html += '<p class="plan-note">Rojo compra hoy; amarillo esta semana; naranja solo con ventas buenas; morado cotizar costo; gris pausar.</p>';
+  }
+  html += '<div class="tbl-wrap"><table class="purchase-plan-table"><thead><tr>' +
+    '<th>Usar</th><th>Tramo</th><th>Producto</th><th style="text-align:right">Vend/sem</th><th style="text-align:right">Pedir</th>' +
+    '<th style="text-align:right">Hoy</th><th style="text-align:right">Costo unit</th><th style="text-align:right">Costo sem</th><th style="text-align:right">Importe hoy</th>' +
+    '<th>Confianza</th><th style="text-align:right">Venta prom</th><th style="text-align:right">Utilidad hoy</th>' +
+    '<th style="text-align:right">Semanas</th><th>Prioridad</th><th>Orden</th>' +
+    '</tr></thead><tbody>';
+
+  let catActual = '';
+  visibles.forEach(p => {
+    if(p.categoria !== catActual){
+      catActual = p.categoria;
+      const catRows = filas.filter(x => x.categoria === catActual);
+      const catComprar = catRows.reduce((sum, x) => sum + (planIncluido(x) ? planQty(x) : 0), 0);
+      const catCosto = catRows.reduce((sum, x) => sum + (planIncluido(x) && planCostoSemanaEditado(x) !== null ? planCostoSemanaEditado(x) : 0), 0);
+      const catHoy = catRows.reduce((sum, x) => {
+        const r = planFlujo.porKey.get(planKey(x));
+        return planR2(sum + (r ? r.costoHoy : 0));
+      }, 0);
+      html += '<tr class="plan-cat-row"><td colspan="15">' + esc(catActual) + ' | ' + catRows.length + ' productos | pedir ' + planNum(catComprar) + ' pzas/sem | costo ' + mxn(catCosto) + ' | hoy ' + mxn(catHoy) + '</td></tr>';
+    }
+    const k = planKey(p);
+    const incluido = planIncluido(p);
+    const costoSemana = planCostoSemanaEditado(p);
+    const flujoItem = planFlujo.porKey.get(k) || { tramo:'pausar', qtyHoy:0, costoHoy:0, utilidadHoy:0 };
+    html += '<tr class="purchase-plan-row ' + (incluido ? 'is-in' : 'is-out') + ' stage-' + esc(flujoItem.tramo || 'pausar') + '">' +
+      '<td><input class="plan-check" type="checkbox" ' + (incluido ? 'checked' : '') + ' onchange="setPlanIncluido(' + jsArg(k) + ',this.checked)"></td>' +
+      '<td>' + planStageHtml(incluido ? flujoItem.tramo : 'pausar') + '</td>' +
+      '<td><div class="plan-product"><strong>' + esc(p.producto) + '</strong><span>' + (p.clave ? 'Clave ' + esc(p.clave) + ' | ' : '') + esc(p.tickets || 0) + ' tickets</span></div></td>' +
+      '<td class="td-num">' + planNum(p.piezas_semana, 2) + '</td>' +
+      '<td class="td-num"><input class="inp plan-qty" type="number" min="0" step="1" value="' + esc(planQty(p)) + '" onchange="setPlanCantidad(' + jsArg(k) + ',this.value)"></td>' +
+      '<td class="td-num">' + (flujoItem.qtyHoy > 0 ? planNum(flujoItem.qtyHoy, 0) : '-') + '</td>' +
+      '<td class="td-num">' + (p.costo_unitario !== null ? mxn(p.costo_unitario) : '<span class="plan-cost-missing">Sin costo</span>') + '</td>' +
+      '<td class="td-num">' + (costoSemana !== null ? mxn(costoSemana) : '<span class="plan-cost-missing">Pendiente</span>') + '</td>' +
+      '<td class="td-num">' + (flujoItem.costoHoy > 0 ? mxn(flujoItem.costoHoy) : '-') + '</td>' +
+      '<td><span class="chip chip-info">' + esc(p.costo_confianza || 'sin_costo') + '</span></td>' +
+      '<td class="td-num">' + mxn(p.precio_promedio) + '</td>' +
+      '<td class="td-num">' + (flujoItem.qtyHoy > 0 ? mxn(flujoItem.utilidadHoy) : '-') + '</td>' +
+      '<td class="td-num">' + planNum(p.semanas_con_venta) + '</td>' +
+      '<td><span class="plan-priority ' + esc(p.prioridad) + '">' + esc(prioridadLabel(p.prioridad)) + '</span></td>' +
+      '<td><button class="btn btn-sm btn-ghost plan-move" title="Subir" onclick="moverPlan(' + jsArg(k) + ',-1)">↑</button><button class="btn btn-sm btn-ghost plan-move" title="Bajar" onclick="moverPlan(' + jsArg(k) + ',1)">↓</button></td>' +
+      '</tr>';
+  });
+  html += '</tbody></table></div>';
+  cont.innerHTML = html;
+}
+
+async function cargarPlanCompras(){
+  const cont = $('plan-compras-list');
+  if(!cont) return;
+  showMsg('plan-compras-msg', '');
+  cont.innerHTML = '<div class="loading-state">Calculando plan semanal...</div>';
+  try{
+    const data = await apiFetch('/sc-data?action=plan_compras_semanal&limite=3000');
+    planComprasCache = {
+      productos: data.productos || [],
+      categorias: data.categorias || [],
+      resumen: data.resumen || {},
+      filtros: data.filtros || {},
+      detalle_disponible: data.detalle_disponible !== false,
+    };
+    window.SC_PLAN_COMPRAS = planComprasCache;
+    const f = planComprasCache.filtros || {};
+    const r = planComprasCache.resumen || {};
+    if($('plan-compras-subtitle')){
+      $('plan-compras-subtitle').textContent = 'Del ' + (f.desde || '') + ' al ' + (f.hasta || '') + ' | ' + (r.semanas_periodo || 0) + ' semanas | colchon maximo +2 hasta $100';
+    }
+    actualizarCategoriasPlan();
+    inicializarPedidoPlan();
+    renderPlanCompras();
+  }catch(e){
+    planComprasCache = { productos: [], categorias: [], resumen: null, filtros: null, detalle_disponible: true };
+    renderPlanResumen();
+    showMsg('plan-compras-msg', e.message, 'err');
+    cont.innerHTML = '<div class="empty-state">No se pudo cargar el plan semanal.</div>';
+  }
+}
+
 function cargarVentas(){ return cargarLista('ventas', 'ventas-list', false); }
-function cargarCompras(){ return cargarLista('compras', 'compras-list', true); }
+function cargarCompras(){ return Promise.allSettled([cargarPlanCompras(), cargarLista('compras', 'compras-list', true)]); }
 function cargarGastos(){ return cargarLista('gastos', 'gastos-list', true); }
 function cargarNomina(){ return cargarLista('nomina', 'nomina-list', true); }
 
@@ -2434,6 +3522,20 @@ async function guardarTicket(tipo){
    ANÁLISIS (comparativos, proyección, tops)
    ============================================================ */
 let anRangoActual = 'mes';
+const analysisCharts = { bridge:null, sources:null, trend:null };
+
+function analisisDiasEntre(desde, hasta){
+  const a = new Date(desde + 'T00:00:00');
+  const b = new Date(hasta + 'T00:00:00');
+  return Math.round((b - a) / 86400000) + 1;
+}
+
+function destruirChartAnalisis(key){
+  if(analysisCharts[key]){
+    analysisCharts[key].destroy();
+    analysisCharts[key] = null;
+  }
+}
 
 function anRangoFechas(tipo){
   const hoy = new Date();
@@ -2549,8 +3651,267 @@ function pintarTopCategorias(arr){
 /* ============================================================
    ASISTENTE IA (chat → sc-chat)
    ============================================================ */
-let chatCargando = false;
+function marginClass(m){
+  if(Number(m || 0) < 0) return 'danger';
+  if(Number(m || 0) < 10) return 'warn';
+  return 'ok';
+}
 
+function pctSafe(actual, anterior){
+  const a = Number(actual || 0);
+  const b = Number(anterior || 0);
+  if(!b) return null;
+  return ((a - b) / Math.abs(b)) * 100;
+}
+
+function analisisBucketSemanal(periodos){
+  const buckets = {};
+  (periodos || []).forEach(r => {
+    const raw = String(r.periodo || '');
+    const base = raw.length === 10 ? raw : (raw + '-01');
+    const d = fechaGrafica(base);
+    if(!d) return;
+    const key = bucketGrafica(d, 'week').label;
+    if(!buckets[key]){
+      buckets[key] = { periodo:key, ventas:0, compras:0, compras_manual:0, compras_inventario_sicar:0, compras_ajuste_olvidado:0, compras_existencia_negativa:0 };
+    }
+    buckets[key].ventas += Number(r.ventas || 0);
+    buckets[key].compras += Number(r.compras || 0);
+    buckets[key].compras_manual += Number(r.compras_manual || 0);
+    buckets[key].compras_inventario_sicar += Number(r.compras_inventario_sicar || 0);
+    buckets[key].compras_ajuste_olvidado += Number(r.compras_ajuste_olvidado || 0);
+    buckets[key].compras_existencia_negativa += Number(r.compras_existencia_negativa || 0);
+  });
+  return Object.values(buckets).sort((a,b) => String(a.periodo).localeCompare(String(b.periodo))).map(r => ({
+    ...r,
+    compras_pct_ventas: r.ventas > 0 ? (r.compras / r.ventas) * 100 : null,
+    compras_mayores_ventas: r.compras > r.ventas,
+  }));
+}
+
+function pintarNarrativaAnalisis(cmp, proy, tendencia, desde, hasta){
+  const actual = cmp.actual || {};
+  const anterior = cmp.anterior || {};
+  const resumen = tendencia.resumen || {};
+  const ventas = Number(actual.ventas || 0);
+  const compras = Number(actual.compras || 0);
+  const gastos = Number(actual.gastos || 0);
+  const nomina = Number(actual.nomina || 0);
+  const utilidad = Number(actual.utilidad || 0);
+  const margen = ventas > 0 ? (utilidad / ventas) * 100 : 0;
+  const ratioCompras = ventas > 0 ? (compras / ventas) * 100 : 0;
+  const periodos = Number(resumen.periodos || 0);
+  const rojos = Number(resumen.periodos_compras_mayores_ventas || 0);
+  const deltaUtilidad = pctSafe(actual.utilidad, anterior.utilidad);
+  const proyUtilidad = Number(proy.utilidad_proy || 0);
+  const peor = resumen.peor_periodo || null;
+
+  let headline = 'La lectura del periodo es estable y las compras siguen debajo de ventas.';
+  if(utilidad < 0 && ratioCompras >= 100){
+    headline = 'Las compras ya rebasan ventas en el periodo y eso explica la utilidad negativa.';
+  }else if(utilidad < 0){
+    headline = 'La utilidad del periodo es negativa y el deterioro ya no se explica solo por ventas.';
+  }else if(ratioCompras >= 90){
+    headline = 'Las compras estan consumiendo casi todo lo vendido y el margen queda muy delgado.';
+  }
+  if(periodos >= 3 && rojos > 0){
+    headline += ' En el historico consultado, ' + rojos + ' de ' + periodos + ' periodos quedaron en rojo.';
+  }
+  $('analysis-headline').textContent = headline;
+
+  let sub = `Rango ${desde} a ${hasta}. Ventas ${mxn(ventas)}, compras ${mxn(compras)}, gastos ${mxn(gastos)} y nomina ${mxn(nomina)}.`;
+  if(peor && peor.periodo){
+    sub += ' Peor periodo observado: ' + peor.periodo + ' con brecha ' + mxn(peor.brecha) + '.';
+  }
+  $('analysis-subheadline').textContent = sub;
+
+  const cards = [
+    { cls: ratioCompras >= 100 ? 'danger' : (ratioCompras >= 90 ? 'warn' : 'ok'), label:'Compras / ventas', value: ratioCompras.toFixed(1) + '%', note:'Cuanto se compra por cada peso vendido.' },
+    { cls: utilidad < 0 ? 'danger' : 'ok', label:'Utilidad del periodo', value: mxn(utilidad), note: deltaUtilidad == null ? 'Sin base comparable.' : 'Cambio vs anterior: ' + (deltaUtilidad > 0 ? '+' : '') + deltaUtilidad.toFixed(1) + '%' },
+    { cls: proyUtilidad < 0 ? 'danger' : 'warn', label:'Utilidad proyectada', value: mxn(proyUtilidad), note:'Cierre esperado al ritmo actual.' },
+    { cls: rojos > 0 ? 'warn' : 'ok', label:'Periodos en rojo', value: periodos ? (rojos + '/' + periodos) : '0/0', note:'Periodos donde compras supero ventas.' },
+    { cls: marginClass(margen), label:'Margen neto', value: margen.toFixed(1) + '%', note:'Despues de compras, gastos y nomina.' },
+  ];
+  $('analysis-summary-grid').innerHTML = cards.map(c =>
+    '<div class="analysis-summary-card ' + c.cls + '"><span>' + esc(c.label) + '</span><strong>' + esc(c.value) + '</strong><small>' + esc(c.note) + '</small></div>'
+  ).join('');
+}
+
+function pintarBridgeAnalisis(cmp){
+  const actual = cmp.actual || {};
+  const canvas = $('chart-analisis-bridge');
+  if(!canvas || !window.Chart) return;
+  destruirChartAnalisis('bridge');
+  analysisCharts.bridge = new Chart(canvas, {
+    type:'bar',
+    data:{
+      labels:['Ventas','Compras','Gastos','Nomina','Utilidad'],
+      datasets:[{
+        data:[Number(actual.ventas || 0), -Number(actual.compras || 0), -Number(actual.gastos || 0), -Number(actual.nomina || 0), Number(actual.utilidad || 0)],
+        backgroundColor:['#1e3a8a','#f97316','#dc2626','#7c3aed', Number(actual.utilidad || 0) >= 0 ? '#16a34a' : '#b91c1c'],
+        borderRadius:6,
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label:(c)=> mxn(c.parsed.y) } } },
+      scales:{
+        x:{ ticks:{ font:{ size:10 } }, grid:{ display:false } },
+        y:{ ticks:{ callback:(v)=> '$' + (Number(v)/1000).toFixed(0) + 'k', font:{ size:10 } }, grid:{ color:'rgba(148,163,184,0.12)' } },
+      }
+    }
+  });
+}
+
+function pintarFuentesCompraAnalisis(tendencia){
+  const resumen = tendencia.resumen || {};
+  const rows = [
+    { label:'Inventario SICAR', total:Number(resumen.compras_inventario_sicar || 0), color:'#1e3a8a' },
+    { label:'Ajuste olvidado', total:Number(resumen.compras_ajuste_olvidado || 0), color:'#f97316' },
+    { label:'Existencia negativa', total:Number(resumen.compras_existencia_negativa || 0), color:'#dc2626' },
+    { label:'Manual / tickets', total:Number(resumen.compras_manual || 0), color:'#16a34a' },
+  ].filter(r => r.total > 0);
+  const total = rows.reduce((s,r)=> s + r.total, 0);
+  const canvas = $('chart-analisis-sources');
+  if(!canvas || !window.Chart) return;
+  destruirChartAnalisis('sources');
+  analysisCharts.sources = new Chart(canvas, {
+    type:'bar',
+    data:{ labels: rows.map(r => r.label), datasets:[{ data: rows.map(r => r.total), backgroundColor: rows.map(r => r.color), borderRadius:6 }] },
+    options:{
+      indexAxis:'y',
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label:(c)=> mxn(c.parsed.x) } } },
+      scales:{
+        x:{ ticks:{ callback:(v)=> '$' + (Number(v)/1000).toFixed(0) + 'k', font:{ size:10 } }, grid:{ color:'rgba(148,163,184,0.12)' } },
+        y:{ ticks:{ font:{ size:11 } }, grid:{ display:false } },
+      }
+    }
+  });
+  $('analysis-source-table').innerHTML = rows.map(r => {
+    const pct = total > 0 ? (r.total / total) * 100 : 0;
+    return '<div class="analysis-mini-row"><strong>' + esc(r.label) + '</strong><b>' + mxn(r.total) + '</b><span>' + pct.toFixed(1) + '%</span></div>';
+  }).join('');
+}
+
+function pintarTendenciaAnalisis(tendencia, desde, hasta){
+  const canvas = $('chart-analisis-trend');
+  if(!canvas || !window.Chart) return;
+  destruirChartAnalisis('trend');
+  const dias = analisisDiasEntre(desde, hasta);
+  let rows = Array.isArray(tendencia.periodos) ? tendencia.periodos.slice() : [];
+  if(dias > 21 && dias <= 62) rows = analisisBucketSemanal(rows);
+  rows = rows.filter(r => Number(r.ventas || 0) !== 0 || Number(r.compras || 0) !== 0);
+  const labels = rows.map(r => r.periodo);
+  const ventas = rows.map(r => Number(r.ventas || 0));
+  const compras = rows.map(r => Number(r.compras || 0));
+  const ratio = rows.map(r => r.compras_pct_ventas == null ? null : Number(r.compras_pct_ventas));
+  $('analysis-trend-title').textContent = dias > 62
+    ? 'La historia util esta en agregados mensuales, no en tickets sueltos'
+    : (dias > 21 ? 'La historia util esta en agregados semanales, no en tickets sueltos' : 'Compras vs ventas del periodo');
+  $('analysis-trend-note').textContent = 'La grafica se resume automaticamente cuando el rango crece para evitar ruido y listas infinitas.';
+  analysisCharts.trend = new Chart(canvas, {
+    type:'bar',
+    data:{
+      labels,
+      datasets:[
+        { label:'Ventas', data:ventas, backgroundColor:'rgba(30,58,138,0.76)', borderRadius:4, yAxisID:'money' },
+        { label:'Compras', data:compras, backgroundColor:compras.map((v,i)=> v > ventas[i] ? 'rgba(220,38,38,0.82)' : 'rgba(249,115,22,0.76)'), borderRadius:4, yAxisID:'money' },
+        { type:'line', label:'Compras / ventas', data:ratio, borderColor:'#334155', backgroundColor:'#334155', borderWidth:2, pointRadius:1.5, tension:0.2, yAxisID:'ratio' },
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, interaction:{ mode:'index', intersect:false },
+      plugins:{ legend:{ position:'bottom', labels:{ boxWidth:12, font:{ size:10 } } },
+        tooltip:{ callbacks:{ label:(c)=> c.dataset.yAxisID === 'ratio' ? (c.dataset.label + ': ' + Number(c.parsed.y || 0).toFixed(1) + '%') : (c.dataset.label + ': ' + mxn(c.parsed.y)) } } },
+      scales:{
+        x:{ ticks:{ maxTicksLimit: dias > 120 ? 12 : 18, font:{ size:10 } }, grid:{ color:'rgba(148,163,184,0.08)' } },
+        money:{ beginAtZero:true, ticks:{ callback:(v)=> '$' + (Number(v)/1000).toFixed(0) + 'k', font:{ size:10 } }, grid:{ color:'rgba(148,163,184,0.12)' } },
+        ratio:{ beginAtZero:true, position:'right', suggestedMax:140, grid:{ drawOnChartArea:false }, ticks:{ callback:(v)=> Number(v).toFixed(0) + '%', font:{ size:10 } } },
+      }
+    }
+  });
+}
+
+async function cargarAnalisis(){
+  const { desde, hasta } = anRangoFechas(anRangoActual);
+  if(!desde || !hasta){
+    showMsg('analisis-msg','Selecciona las dos fechas del rango personalizado.','warn');
+    return;
+  }
+  showMsg('analisis-msg','');
+  $('cmp-grid').innerHTML = '<div class="loading-state" style="grid-column:1/-1">Cargando...</div>';
+  $('proyeccion-box').innerHTML = '<div class="loading-state">Cargando...</div>';
+  $('top-proveedores').innerHTML = '<div class="loading-state">Cargando...</div>';
+  $('top-categorias').innerHTML = '<div class="loading-state">Cargando...</div>';
+  $('analysis-source-table').innerHTML = '<div class="loading-state">Cargando...</div>';
+  $('analysis-headline').textContent = 'Cargando conclusion del periodo...';
+  $('analysis-subheadline').textContent = 'Preparando historia ejecutiva con ventas, compras, gastos y proyeccion.';
+  $('analysis-summary-grid').innerHTML = '<div class="analysis-summary-card"><span>Estado</span><strong>...</strong><small>Cargando analisis</small></div>';
+  ['bridge','sources','trend'].forEach(destruirChartAnalisis);
+
+  let data, tendencia;
+  try{
+    const dias = analisisDiasEntre(desde, hasta);
+    const agrupar = dias > 62 ? 'mes' : (dias > 21 ? 'semana' : 'dia');
+    [data, tendencia] = await Promise.all([
+      apiFetch('/sc-data?action=analitica&desde=' + encodeURIComponent(desde) + '&hasta=' + encodeURIComponent(hasta)),
+      apiFetch('/sc-data?action=tendencia_compras_ventas&desde=' + encodeURIComponent(desde) + '&hasta=' + encodeURIComponent(hasta) + '&agrupar=' + (agrupar === 'semana' ? 'dia' : agrupar)),
+    ]);
+  }catch(e){
+    showMsg('analisis-msg', e.message, 'err');
+    ['cmp-grid','proyeccion-box','top-proveedores','top-categorias','analysis-source-table'].forEach(id => $(id).innerHTML = '');
+    $('analysis-headline').textContent = 'No se pudo construir la historia del periodo.';
+    $('analysis-subheadline').textContent = e.message;
+    return;
+  }
+
+  pintarComparativo(data.comparativo || {});
+  pintarNarrativaAnalisis(data.comparativo || {}, data.proyeccion_mes || {}, tendencia || {}, desde, hasta);
+  pintarBridgeAnalisis(data.comparativo || {});
+  pintarFuentesCompraAnalisis(tendencia || {});
+  pintarTendenciaAnalisis(tendencia || {}, desde, hasta);
+  pintarProyeccion(data.proyeccion_mes || {});
+  pintarTopProveedores(data.top_proveedores || []);
+  pintarTopCategorias(data.top_categorias_gasto || []);
+}
+
+function pintarProyeccion(p){
+  if(!p || (p.ventas_proy === undefined && p.utilidad_proy === undefined)){
+    $('proyeccion-box').innerHTML = '<div class="empty-state">Sin datos de proyeccion.</div>';
+    return;
+  }
+  const util = Number(p.utilidad_proy || 0);
+  const cls = util < 0 ? 'danger' : 'ok';
+  const dias = (p.dias_transcurridos != null && p.dias_mes != null)
+    ? 'Basado en ' + esc(p.dias_transcurridos) + ' de ' + esc(p.dias_mes) + ' dias del mes.'
+    : 'Sin detalle de dias.';
+  $('proyeccion-box').innerHTML =
+    '<div class="analysis-summary-grid" style="margin-top:10px">' +
+      '<div class="analysis-summary-card ok"><span>Ventas proyectadas</span><strong>' + mxn(p.ventas_proy) + '</strong><small>Run-rate del mes actual.</small></div>' +
+      '<div class="analysis-summary-card ' + cls + '"><span>Utilidad proyectada</span><strong>' + mxn(p.utilidad_proy) + '</strong><small>' + dias + '</small></div>' +
+    '</div>';
+}
+
+function pintarTopProveedores(arr){
+  if(!arr.length){ $('top-proveedores').innerHTML = '<div class="empty-state">Sin datos.</div>'; return; }
+  const total = arr.reduce((s,r)=> s + Number(r.total || 0), 0);
+  $('top-proveedores').innerHTML = arr.slice(0,6).map(r => {
+    const pct = total > 0 ? (Number(r.total || 0) / total) * 100 : 0;
+    return '<div class="analysis-mini-row"><strong>' + esc(r.proveedor || 'Sin proveedor') + '</strong><b>' + mxn(r.total) + '</b><span>' + pct.toFixed(1) + '%</span></div>';
+  }).join('');
+}
+
+function pintarTopCategorias(arr){
+  if(!arr.length){ $('top-categorias').innerHTML = '<div class="empty-state">Sin datos.</div>'; return; }
+  const total = arr.reduce((s,r)=> s + Number(r.total || 0), 0);
+  $('top-categorias').innerHTML = arr.slice(0,6).map(r => {
+    const pct = total > 0 ? (Number(r.total || 0) / total) * 100 : 0;
+    return '<div class="analysis-mini-row"><strong>' + esc(r.categoria || 'Sin categoria') + '</strong><b>' + mxn(r.total) + '</b><span>' + pct.toFixed(1) + '%</span></div>';
+  }).join('');
+}
+
+let chatCargando = false;
 function agregarChat(clase, texto){
   const log = $('chat-log');
   const div = document.createElement('div');
@@ -2594,6 +3955,277 @@ async function enviarPregunta(){
 /* ============================================================
    EXPORTAR (Excel via SheetJS / PDF via print)
    ============================================================ */
+
+function descargarArchivo(nombre, contenido, tipo){
+  const blob = contenido instanceof Blob ? contenido : new Blob([contenido], { type: tipo || 'application/octet-stream' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nombre;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+    a.remove();
+  }, 1500);
+}
+
+function escExcel(v){
+  return String(v ?? '').replace(/[&<>"']/g, c => (
+    { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]
+  ));
+}
+
+function tablaHtmlExcel(titulo, filas){
+  const headers = Object.keys((filas || [])[0] || {});
+  let html = '<h2>' + escExcel(titulo) + '</h2><table><thead><tr>';
+  headers.forEach(h => { html += '<th>' + escExcel(h) + '</th>'; });
+  html += '</tr></thead><tbody>';
+  (filas || []).forEach(row => {
+    html += '<tr>';
+    headers.forEach(h => {
+      const v = row[h];
+      const isNum = typeof v === 'number' && isFinite(v);
+      html += '<td' + (isNum ? ' style="mso-number-format:General;text-align:right"' : '') + '>' + escExcel(v) + '</td>';
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table><br>';
+  return html;
+}
+
+function exportarXlsFallback(nombre, secciones){
+  const body = (secciones || []).map(s => tablaHtmlExcel(s.nombre, s.filas)).join('');
+  const html = '<!doctype html><html><head><meta charset="UTF-8">' +
+    '<style>body{font-family:Arial,sans-serif}table{border-collapse:collapse;margin-bottom:18px}' +
+    'th{background:#1e3a8a;color:#fff;font-weight:bold}td,th{border:1px solid #94a3b8;padding:6px 8px;font-size:12px}' +
+    'h2{color:#1e3a8a}</style></head><body>' + body + '</body></html>';
+  descargarArchivo(nombre, '\ufeff' + html, 'application/vnd.ms-excel;charset=utf-8');
+}
+
+function costoUnitarioPlanExport(p){
+  const costo = planCostoUnitarioNum(p);
+  return costo === null ? 'Sin costo registrado' : costo;
+}
+
+function costoSemanalPlanExport(p){
+  const costo = planCostoSemanaEditado(p);
+  return costo === null ? 'Pendiente por costo' : Number(costo || 0);
+}
+
+function aplicarFormatoPlanExcel(ws, headers){
+  if(!ws || !ws['!ref'] || typeof XLSX === 'undefined') return;
+  const range = XLSX.utils.decode_range(ws['!ref']);
+  const moneda = new Set([
+    'Costo unitario','Importe compra semanal','Importe autorizado hoy','Venta potencial hoy','Utilidad bruta hoy',
+    'Importe esta semana','Importe ventas buenas','Precio venta promedio','Importe vendido anio','Valor'
+  ]);
+  const numero = new Set([
+    'Piezas vendidas semana','Compra sugerida original','Piezas a comprar','Piezas autorizadas hoy',
+    'Piezas esta semana','Piezas ventas buenas','Colchon piezas','Unidades vendidas anio',
+    'Semanas con venta','Dias con venta','Tickets'
+  ]);
+  const porcentaje = new Set(['Margen bruto plan']);
+  for(let c = range.s.c; c <= range.e.c; c++){
+    const header = headers[c] || '';
+    for(let r = range.s.r + 1; r <= range.e.r; r++){
+      const addr = XLSX.utils.encode_cell({ r, c });
+      const cell = ws[addr];
+      if(!cell || typeof cell.v !== 'number') continue;
+      if(moneda.has(header)) cell.z = '$#,##0.00';
+      else if(numero.has(header)) cell.z = '#,##0.00';
+      else if(porcentaje.has(header)) cell.z = '0.0%';
+    }
+  }
+  ws['!cols'] = headers.map(h => {
+    if(h === 'Producto') return { wch: 42 };
+    if(h === 'Categoria') return { wch: 22 };
+    if(h === 'Concepto') return { wch: 34 };
+    if(h === 'Tramo compra') return { wch: 18 };
+    if(h.includes('Costo') || h.includes('Importe') || h.includes('Precio')) return { wch: 18 };
+    if(h.includes('Proveedor')) return { wch: 26 };
+    return { wch: Math.min(Math.max(String(h).length + 3, 12), 24) };
+  });
+}
+
+function filaPlanExcel(r){
+  const p = r.producto || {};
+  const margen = r.costoPlan > 0 ? (r.utilidadPlan || 0) / r.costoPlan : '';
+  return {
+    Categoria: p.categoria || '',
+    Producto: p.producto || '',
+    Clave: p.clave || '',
+    'Tramo compra': planTramoLabel(r.tramo),
+    'Costo unitario': r.costoUnitario === null ? 'Sin costo registrado' : r.costoUnitario,
+    'Piezas a comprar': Number(r.qtyPlan || 0),
+    'Importe compra semanal': r.costoPlan === null ? 'Pendiente por costo' : Number(r.costoPlan || 0),
+    'Piezas autorizadas hoy': Number(r.qtyHoy || 0),
+    'Importe autorizado hoy': r.qtyHoy > 0 ? Number(r.costoHoy || 0) : '',
+    'Venta potencial hoy': r.qtyHoy > 0 ? Number(r.ventaHoy || 0) : '',
+    'Utilidad bruta hoy': r.qtyHoy > 0 ? Number(r.utilidadHoy || 0) : '',
+    'Piezas esta semana': Number(r.qtySemana || 0),
+    'Importe esta semana': r.qtySemana > 0 ? Number(r.costoSemanaAut || 0) : '',
+    'Piezas ventas buenas': Number(r.qtyBuenas || 0),
+    'Importe ventas buenas': r.qtyBuenas > 0 ? Number(r.costoBuenas || 0) : '',
+    'Piezas vendidas semana': Number(p.piezas_semana || 0),
+    'Compra sugerida original': Number(p.compra_sugerida_semana || 0),
+    'Colchon piezas': Number(p.colchon_piezas || 0),
+    'Precio venta promedio': Number(p.precio_promedio || 0),
+    'Margen bruto plan': margen,
+    'Unidades vendidas anio': Number(p.unidades_anio || 0),
+    'Importe vendido anio': Number(p.importe_anio || 0),
+    'Semanas con venta': Number(p.semanas_con_venta || 0),
+    'Dias con venta': Number(p.dias_con_venta || 0),
+    Tickets: Number(p.tickets || 0),
+    Prioridad: prioridadLabel(p.prioridad),
+    'Confianza del costo': p.costo_confianza || '',
+    'Proveedor del costo': p.costo_proveedor || '',
+    'Fecha del costo': p.costo_fecha || '',
+    'Origen del costo': p.costo_origen || '',
+    'Metodo del costo': p.costo_metodo || '',
+  };
+}
+
+function flujoCajaPlanExcelRows(plan){
+  const f = plan.flujo || {};
+  const t = plan.totales || {};
+  const pctPlan = f.ventaSemanal > 0 ? (t.costoPlan || 0) / f.ventaSemanal : 0;
+  const pctHoy = f.ventaSemanal > 0 ? (t.costoHoy || 0) / f.ventaSemanal : 0;
+  return [
+    { Concepto:'Venta diaria normal', Valor:f.ventaNormal || 0 },
+    { Concepto:'Dias normales', Valor:f.diasNormal || 0 },
+    { Concepto:'Venta dia bueno', Valor:f.ventaBuena || 0 },
+    { Concepto:'Dias buenos', Valor:f.diasBueno || 0 },
+    { Concepto:'Venta semanal estimada', Valor:f.ventaSemanal || 0 },
+    { Concepto:'Reserva nomina/luz/gastos', Valor:f.reserva || 0 },
+    { Concepto:'Disponible para compras', Valor:f.disponibleCompras || 0 },
+    { Concepto:'Tope compra hoy', Valor:f.topeHoy || 0 },
+    { Concepto:'Compra autorizada hoy', Valor:t.costoHoy || 0 },
+    { Concepto:'Venta potencial compra hoy', Valor:t.ventaHoy || 0 },
+    { Concepto:'Utilidad bruta compra hoy', Valor:t.utilidadHoy || 0 },
+    { Concepto:'Costo plan completo', Valor:t.costoPlan || 0 },
+    { Concepto:'Plan completo / venta semanal', Valor:pctPlan },
+    { Concepto:'Compra hoy / venta semanal', Valor:pctHoy },
+    { Concepto:'Productos compra hoy', Valor:t.productosHoy || 0 },
+    { Concepto:'Piezas compra hoy', Valor:t.piezasHoy || 0 },
+    { Concepto:'Productos sin costo', Valor:t.sinCosto || 0 },
+  ];
+}
+
+function exportarPlanComprasExcel(){
+  const plan = calcularPlanFlujo();
+  const filas = plan.records || [];
+  if(!filas.length){ alert('No hay productos seleccionados para exportar.'); return; }
+  const planHeaders = [
+    'Categoria',
+    'Producto',
+    'Clave',
+    'Tramo compra',
+    'Costo unitario',
+    'Piezas a comprar',
+    'Importe compra semanal',
+    'Piezas autorizadas hoy',
+    'Importe autorizado hoy',
+    'Venta potencial hoy',
+    'Utilidad bruta hoy',
+    'Piezas esta semana',
+    'Importe esta semana',
+    'Piezas ventas buenas',
+    'Importe ventas buenas',
+    'Piezas vendidas semana',
+    'Compra sugerida original',
+    'Colchon piezas',
+    'Precio venta promedio',
+    'Margen bruto plan',
+    'Unidades vendidas anio',
+    'Importe vendido anio',
+    'Semanas con venta',
+    'Dias con venta',
+    'Tickets',
+    'Prioridad',
+    'Confianza del costo',
+    'Proveedor del costo',
+    'Fecha del costo',
+    'Origen del costo',
+    'Metodo del costo',
+  ];
+  const datos = filas.map(filaPlanExcel);
+  const t = plan.totales || {};
+  const f = plan.flujo || {};
+  const resumenDatos = [{
+    Desde: (planComprasCache.filtros || {}).desde || '',
+    Hasta: (planComprasCache.filtros || {}).hasta || '',
+    SemanasPeriodo: (planComprasCache.resumen || {}).semanas_periodo || 0,
+    VentaSemanalEstimada: f.ventaSemanal || 0,
+    ReservaGastos: f.reserva || 0,
+    DisponibleCompras: f.disponibleCompras || 0,
+    TopeCompraHoy: f.topeHoy || 0,
+    CompraAutorizadaHoy: t.costoHoy || 0,
+    VentaPotencialHoy: t.ventaHoy || 0,
+    UtilidadBrutaHoy: t.utilidadHoy || 0,
+    ProductosHoy: t.productosHoy || 0,
+    PiezasHoy: t.piezasHoy || 0,
+    CostoPlanCompleto: t.costoPlan || 0,
+    ProductosSeleccionados: t.productos || 0,
+    PiezasPedidoSemana: t.piezas || 0,
+    ProductosConCosto: t.conCosto || 0,
+    ProductosSinCosto: t.sinCosto || 0,
+    Regla: 'Plan ideal separado por flujo de caja; no autoriza comprar todo de golpe',
+  }];
+  const pendientesCosto = datos.filter(row => row['Costo unitario'] === 'Sin costo registrado');
+  const comprarHoy = datos.filter(row => Number(row['Piezas autorizadas hoy'] || 0) > 0);
+  const comprarSemana = datos.filter(row => Number(row['Piezas esta semana'] || 0) > 0);
+  const ventasBuenas = datos.filter(row => Number(row['Piezas ventas buenas'] || 0) > 0);
+  const flujoDatos = flujoCajaPlanExcelRows(plan);
+  const flujoHeaders = ['Concepto','Valor'];
+  const nombreXlsx = 'super-cheap-plan-compras-semanal-' + hoyISO() + '.xlsx';
+  if(typeof XLSX !== 'undefined'){
+    try{
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(resumenDatos), 'Resumen');
+      const wsFlujo = XLSX.utils.json_to_sheet(flujoDatos, { header: flujoHeaders });
+      aplicarFormatoPlanExcel(wsFlujo, flujoHeaders);
+      XLSX.utils.book_append_sheet(wb, wsFlujo, 'Flujo de caja');
+      const wsPlan = XLSX.utils.json_to_sheet(datos, { header: planHeaders });
+      aplicarFormatoPlanExcel(wsPlan, planHeaders);
+      XLSX.utils.book_append_sheet(wb, wsPlan, 'Plan semanal');
+      if(comprarHoy.length){
+        const wsHoy = XLSX.utils.json_to_sheet(comprarHoy, { header: planHeaders });
+        aplicarFormatoPlanExcel(wsHoy, planHeaders);
+        XLSX.utils.book_append_sheet(wb, wsHoy, 'Comprar hoy');
+      }
+      if(comprarSemana.length){
+        const wsSemana = XLSX.utils.json_to_sheet(comprarSemana, { header: planHeaders });
+        aplicarFormatoPlanExcel(wsSemana, planHeaders);
+        XLSX.utils.book_append_sheet(wb, wsSemana, 'Esta semana');
+      }
+      if(ventasBuenas.length){
+        const wsBuenas = XLSX.utils.json_to_sheet(ventasBuenas, { header: planHeaders });
+        aplicarFormatoPlanExcel(wsBuenas, planHeaders);
+        XLSX.utils.book_append_sheet(wb, wsBuenas, 'Ventas buenas');
+      }
+      if(pendientesCosto.length){
+        const wsPendientes = XLSX.utils.json_to_sheet(pendientesCosto, { header: planHeaders });
+        aplicarFormatoPlanExcel(wsPendientes, planHeaders);
+        XLSX.utils.book_append_sheet(wb, wsPendientes, 'Pendientes costo');
+      }
+      XLSX.writeFile(wb, nombreXlsx);
+      return;
+    }catch(e){
+      console.warn('Fallo SheetJS, usando fallback XLS', e);
+    }
+  }
+  exportarXlsFallback(nombreXlsx.replace(/\.xlsx$/i, '.xls'), [
+    { nombre:'Resumen', filas:resumenDatos },
+    { nombre:'Flujo de caja', filas:flujoDatos },
+    { nombre:'Plan semanal', filas:datos },
+    ...(comprarHoy.length ? [{ nombre:'Comprar hoy', filas:comprarHoy }] : []),
+    ...(comprarSemana.length ? [{ nombre:'Esta semana', filas:comprarSemana }] : []),
+    ...(ventasBuenas.length ? [{ nombre:'Ventas buenas', filas:ventasBuenas }] : []),
+    ...(pendientesCosto.length ? [{ nombre:'Pendientes costo', filas:pendientesCosto }] : []),
+  ]);
+}
 
 /* Exporta una lista (compras/gastos/nomina/ventas) a .xlsx con los filtros aplicados */
 function exportarListaExcel(tabla){
@@ -2962,6 +4594,12 @@ async function cargarDashboardOperativo(forceRefresh = false) {
   $('alertas-operativas').innerHTML = '';
   $('payment-mix').innerHTML = '<div class="text-[var(--text-3)] text-xs py-4">Cargando mix de pagos...</div>';
 
+  if ($('compras-ventas-badge')) $('compras-ventas-badge').textContent = 'Cargando';
+  if ($('compras-ventas-insight')) {
+    $('compras-ventas-insight').innerHTML = '<div class="purchase-sales-metric"><span>Estado</span><strong>...</strong><small>Calculando historico mensual</small></div>';
+  }
+  if ($('compras-ventas-breakdown')) $('compras-ventas-breakdown').innerHTML = '';
+
   const statusEl = $('dashboard-status');
   if (statusEl) statusEl.textContent = 'Cargando datos de ventas...';
 
@@ -2995,6 +4633,7 @@ async function cargarDashboardOperativo(forceRefresh = false) {
 
     renderOperativeKPIs(k, prevK, rows, panel);
     renderSalesTrendChart(panel.serie_ventas || [], dash.compare, prevSeries, prevLabel);
+    renderPurchaseSalesTrend().catch(e => renderPurchaseSalesTrendError(e));
     panelFiltradoRows = rows;
     poblarFiltrosPanel(panel);
     renderTopProducts(rows);
@@ -3052,6 +4691,7 @@ async function cargarDashboardOperativo(forceRefresh = false) {
     // Main trend chart with real comparison overlay
     const series = (resumen && resumen.serie_ventas) ? resumen.serie_ventas : [];
     renderSalesTrendChart(series, dash.compare, prevSeries, prevLabel);
+    renderPurchaseSalesTrend().catch(e => renderPurchaseSalesTrendError(e));
 
     // Top products + filters (#2)
     panelFiltradoRows = rows;
@@ -3361,6 +5001,214 @@ function renderSalesTrendChart(series, withCompare, prevSeries = null, prevLabel
         y: { grid: { color: 'rgba(148,163,184,0.1)' }, ticks: { font:{size:10}, callback: v => '$'+(v/1000)+'k' } }
       }
     }
+  });
+}
+
+function renderPurchaseSalesTrendError(e) {
+  if ($('compras-ventas-badge')) {
+    $('compras-ventas-badge').className = 'audit-badge danger';
+    $('compras-ventas-badge').textContent = 'Error';
+  }
+  if ($('compras-ventas-insight')) {
+    $('compras-ventas-insight').innerHTML =
+      `<div class="purchase-sales-metric danger"><span>Datos</span><strong>Error</strong><small>${esc(e.message || 'No se pudo cargar')}</small></div>`;
+  }
+}
+
+function ratioComprasVentas(compras, ventas) {
+  const v = Number(ventas || 0);
+  const c = Number(compras || 0);
+  return v > 0 ? (c / v) * 100 : null;
+}
+
+function renderPurchaseSalesInsight(data, rows) {
+  const resumen = data.resumen || {};
+  const totalVentas = Number(resumen.total_ventas || 0);
+  const totalCompras = Number(resumen.total_compras || 0);
+  const totalBrecha = Number(resumen.total_brecha || 0);
+  const periodos = Number(resumen.periodos || rows.length || 0);
+  const mesesRojos = Number(resumen.periodos_compras_mayores_ventas || 0);
+  const ratio = resumen.compras_pct_ventas == null ? ratioComprasVentas(totalCompras, totalVentas) : Number(resumen.compras_pct_ventas);
+  const peor = resumen.peor_periodo || null;
+
+  const badge = $('compras-ventas-badge');
+  if (badge) {
+    badge.className = mesesRojos > 0 ? 'audit-badge danger' : 'audit-badge ok';
+    badge.textContent = mesesRojos > 0 ? `${mesesRojos} meses en rojo` : 'Sin meses en rojo';
+  }
+  if ($('compras-ventas-subtitle')) {
+    const desde = (data.filtros && data.filtros.desde) || '';
+    const hasta = (data.filtros && data.filtros.hasta) || '';
+    $('compras-ventas-subtitle').textContent = desde && hasta
+      ? `Historico mensual ${desde} a ${hasta}`
+      : 'Historico mensual';
+  }
+
+  const estadoClass = mesesRojos > 0 ? 'danger' : 'ok';
+  const brechaClass = totalBrecha < 0 ? 'danger' : 'ok';
+  const ratioClass = ratio != null && ratio > 100 ? 'danger' : (ratio != null && ratio > 85 ? 'warn' : 'ok');
+
+  const insight = $('compras-ventas-insight');
+  if (insight) {
+    insight.innerHTML = `
+      <div class="purchase-sales-metric ${estadoClass}">
+        <span>Meses compras &gt; ventas</span>
+        <strong>${mesesRojos}/${periodos}</strong>
+        <small>${mesesRojos ? 'Revisar meses marcados en rojo' : 'Compras debajo de ventas por periodo'}</small>
+      </div>
+      <div class="purchase-sales-metric ${ratioClass}">
+        <span>Compras / ventas</span>
+        <strong>${ratio == null ? 's/v' : ratio.toFixed(0) + '%'}</strong>
+        <small>${fmtMXN(totalCompras)} comprados vs ${fmtMXN(totalVentas)} vendidos</small>
+      </div>
+      <div class="purchase-sales-metric ${brechaClass}">
+        <span>Brecha acumulada</span>
+        <strong>${fmtMXN(totalBrecha)}</strong>
+        <small>Ventas menos compras, antes de gastos y nomina</small>
+      </div>
+      <div class="purchase-sales-metric ${peor && peor.brecha < 0 ? 'danger' : 'ok'}">
+        <span>Peor periodo</span>
+        <strong>${peor ? esc(peor.periodo) : '-'}</strong>
+        <small>${peor ? `${fmtMXN(peor.compras)} compras vs ${fmtMXN(peor.ventas)} ventas` : 'Sin datos'}</small>
+      </div>`;
+  }
+
+  const breakdown = $('compras-ventas-breakdown');
+  if (breakdown) {
+    const buckets = [
+      ['Manual / tickets', Number(resumen.compras_manual || 0)],
+      ['Inventario SICAR', Number(resumen.compras_inventario_sicar || 0)],
+      ['Ajuste olvidado', Number(resumen.compras_ajuste_olvidado || 0)],
+      ['Existencia negativa', Number(resumen.compras_existencia_negativa || 0)],
+      ['Otros SICAR', Number(resumen.compras_otras_sicar || 0)],
+    ].filter(([, value], idx) => value > 0 || idx < 4);
+
+    breakdown.innerHTML = buckets.map(([label, value]) => {
+      const p = totalCompras > 0 ? (value / totalCompras) * 100 : 0;
+      return `<div class="purchase-sales-source">
+        <div class="source-label">${esc(label)}</div>
+        <div class="source-value"><span>${fmtMXN(value)}</span><span>${p.toFixed(0)}%</span></div>
+      </div>`;
+    }).join('');
+  }
+}
+
+async function renderPurchaseSalesTrend() {
+  const canvas = $('chart-compras-ventas');
+  if (!canvas || !window.Chart) return;
+
+  const req = (window._purchaseSalesReq || 0) + 1;
+  window._purchaseSalesReq = req;
+
+  const data = await apiFetch('/sc-data?action=tendencia_compras_ventas&agrupar=mes');
+  if (req !== window._purchaseSalesReq) return;
+
+  const rows = (data.periodos || []).filter(r => Number(r.ventas || 0) !== 0 || Number(r.compras || 0) !== 0);
+  renderPurchaseSalesInsight(data, rows);
+
+  if (window._purchaseSalesChart) {
+    window._purchaseSalesChart.destroy();
+    window._purchaseSalesChart = null;
+  }
+
+  if (!rows.length) {
+    if ($('compras-ventas-insight')) {
+      $('compras-ventas-insight').innerHTML = '<div class="purchase-sales-metric"><span>Estado</span><strong>Sin datos</strong><small>No hay ventas o compras para graficar</small></div>';
+    }
+    return;
+  }
+
+  const labels = rows.map(r => r.periodo);
+  const ventas = rows.map(r => Number(r.ventas || 0));
+  const compras = rows.map(r => Number(r.compras || 0));
+  const ratios = rows.map(r => r.compras_pct_ventas == null ? null : Number(r.compras_pct_ventas));
+  const compraColors = rows.map(r => r.compras_mayores_ventas ? 'rgba(220,38,38,0.86)' : 'rgba(249,115,22,0.72)');
+
+  window._purchaseSalesChart = new Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Ventas',
+          data: ventas,
+          backgroundColor: 'rgba(30,58,138,0.74)',
+          borderColor: '#1e3a8a',
+          borderWidth: 1,
+          borderRadius: 4,
+          yAxisID: 'money',
+        },
+        {
+          label: 'Compras',
+          data: compras,
+          backgroundColor: compraColors,
+          borderColor: rows.map(r => r.compras_mayores_ventas ? '#b91c1c' : '#f97316'),
+          borderWidth: 1,
+          borderRadius: 4,
+          yAxisID: 'money',
+        },
+        {
+          type: 'line',
+          label: 'Compras / ventas',
+          data: ratios,
+          borderColor: '#334155',
+          backgroundColor: '#334155',
+          borderWidth: 2,
+          tension: 0.25,
+          pointRadius: 2,
+          pointHoverRadius: 4,
+          yAxisID: 'ratio',
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: true, position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const label = ctx.dataset.label || '';
+              const value = Number(ctx.parsed.y || 0);
+              if (ctx.dataset.yAxisID === 'ratio') return `${label}: ${value.toFixed(1)}%`;
+              return `${label}: ${fmtMXN(value)}`;
+            },
+            afterBody: items => {
+              const idx = items && items.length ? items[0].dataIndex : -1;
+              const r = rows[idx];
+              if (!r) return [];
+              return [
+                `Brecha: ${fmtMXN(r.brecha)}`,
+                `Manual/tickets: ${fmtMXN(r.compras_manual)}`,
+                `Inventario SICAR: ${fmtMXN(r.compras_inventario_sicar)}`,
+                `Ajuste olvidado: ${fmtMXN(r.compras_ajuste_olvidado)}`,
+                `Existencia negativa: ${fmtMXN(r.compras_existencia_negativa)}`,
+              ];
+            },
+          },
+        },
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(148,163,184,0.08)' },
+          ticks: { font: { size: 10 }, maxTicksLimit: 24 },
+        },
+        money: {
+          beginAtZero: true,
+          grid: { color: 'rgba(148,163,184,0.12)' },
+          ticks: { font: { size: 10 }, callback: v => '$' + (Number(v) / 1000).toFixed(0) + 'k' },
+        },
+        ratio: {
+          beginAtZero: true,
+          position: 'right',
+          suggestedMax: 140,
+          grid: { drawOnChartArea: false },
+          ticks: { font: { size: 10 }, callback: v => Number(v).toFixed(0) + '%' },
+        },
+      },
+    },
   });
 }
 
@@ -3906,6 +5754,28 @@ async function exportarPanelPDF() {
         doc.addPage();
         y = 20;
       }
+      doc.addImage(chartImg, 'PNG', 15, y, imgWidth, imgHeight);
+      y += imgHeight + 6;
+    } catch (e) {
+      // fallback: skip image
+    }
+  }
+
+  // === PURCHASE PRESSURE CHART ===
+  const comprasVentasCanvas = document.getElementById('chart-compras-ventas');
+  if (comprasVentasCanvas) {
+    try {
+      const chartImg = comprasVentasCanvas.toDataURL('image/png', 0.85);
+      const imgWidth = pageW - 30;
+      const imgHeight = 60;
+      if (y + imgHeight + 10 > 260) {
+        doc.addPage();
+        y = 20;
+      }
+      doc.setFont(undefined, 'bold');
+      doc.setFontSize(11);
+      doc.text('COMPRAS VS VENTAS', 15, y);
+      y += 5;
       doc.addImage(chartImg, 'PNG', 15, y, imgWidth, imgHeight);
       y += imgHeight + 6;
     } catch (e) {

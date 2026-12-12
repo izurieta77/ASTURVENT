@@ -303,27 +303,38 @@ async function insertarVentas(ventas, opts = {}) {
   const fuente = texto(opts.fuente) || 'sicar';
   const replaceFecha = texto(opts.replaceFecha || opts.replaceDate);
   const normalizadas = normalizarVentas(ventas);
+  if (String(process.env.SC_STORAGE || '').toLowerCase() === 'sheets') {
+    return await require('./_sheets_store').insertVentasNormalizadas(normalizadas, { fuente, replaceFecha });
+  }
   const hayDetalle = normalizadas.articulos.length > 0;
   let detalleDisponible = true;
+  let replaceAplicado = false;
+  let replaceOmitidoPorSandbox = false;
   if (hayDetalle || replaceFecha) {
     await ensureDetalleTable().catch(() => { detalleDisponible = false; });
   }
   if (replaceFecha && fechaValida(replaceFecha)) {
-    await bq.query(
-      `DELETE FROM \`${bq.DATASET}.ventas\`
-        WHERE fecha=DATE(@fecha)
-          AND fuente IN UNNEST(@fuentes)`,
-      { fecha: replaceFecha, fuentes: ['sicar', 'excel'] }
-    );
-    if (detalleDisponible) {
+    try {
       await bq.query(
-        `DELETE FROM \`${bq.DATASET}.ventas_articulos\`
+        `DELETE FROM \`${bq.DATASET}.ventas\`
           WHERE fecha=DATE(@fecha)
             AND fuente IN UNNEST(@fuentes)`,
         { fecha: replaceFecha, fuentes: ['sicar', 'excel'] }
-      ).catch((err) => {
-        if (!errorTablaDetalleNoExiste(err)) throw err;
-      });
+      );
+      replaceAplicado = true;
+      if (detalleDisponible) {
+        await bq.query(
+          `DELETE FROM \`${bq.DATASET}.ventas_articulos\`
+            WHERE fecha=DATE(@fecha)
+              AND fuente IN UNNEST(@fuentes)`,
+          { fecha: replaceFecha, fuentes: ['sicar', 'excel'] }
+        ).catch((err) => {
+          if (!errorTablaDetalleNoExiste(err)) throw err;
+        });
+      }
+    } catch (err) {
+      if (!bq.esErrorDmlSinBilling || !bq.esErrorDmlSinBilling(err)) throw err;
+      replaceOmitidoPorSandbox = true;
     }
   }
   if (normalizadas.filas.length === 0) {
@@ -336,6 +347,8 @@ async function insertarVentas(ventas, opts = {}) {
       insertados: 0,
       duplicados: 0,
       articulos_insertados: 0,
+      replace_aplicado: replaceAplicado,
+      replace_omitido_por_sandbox: replaceOmitidoPorSandbox,
     };
   }
 
@@ -385,6 +398,8 @@ async function insertarVentas(ventas, opts = {}) {
     duplicados: normalizadas.filas.length - nuevas.length,
     articulos_insertados: articulosInsertados,
     detalle_disponible: detalleDisponible,
+    replace_aplicado: replaceAplicado,
+    replace_omitido_por_sandbox: replaceOmitidoPorSandbox,
   };
 }
 

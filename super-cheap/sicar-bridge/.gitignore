@@ -1,6 +1,10 @@
 config.json
 sync-state.json
 backfill-state.json
+sales-history-state.json
+sales-history-state.json.tmp
+inventory-backfill.json
+inventory-backfill.json.tmp
 logs/
 *.xlsx
 db.txt

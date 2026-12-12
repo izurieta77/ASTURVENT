@@ -14,6 +14,9 @@
 // inmediato (el streaming buffer impide UPDATE/DELETE durante ~90 min).
 
 const { BigQuery } = require('@google-cloud/bigquery');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 
 // Dataset destino. Se exporta para que las funciones armen `dataset.tabla`.
 const DATASET = process.env.BQ_DATASET || 'super_cheap';
@@ -148,6 +151,55 @@ function valorParam(col, v) {
   return String(v);
 }
 
+function esErrorDmlSinBilling(err) {
+  const msg = String((err && err.message) || err || '').toLowerCase();
+  return msg.includes('dml') && (
+    msg.includes('free tier') ||
+    msg.includes('billing has not been enabled') ||
+    msg.includes('billing')
+  );
+}
+
+function valorJsonLoad(col, v) {
+  if (v === undefined || v === null) return null;
+  const c = col.toLowerCase();
+  if (c === 'total' || c === 'subtotal' || c === 'iva' || c === 'ieps' || c === 'monto' ||
+      c === 'cantidad' || c === 'precio' || c === 'importe' || c === 'items') {
+    return valorParam(col, v);
+  }
+  if (c === 'impuestos_estimados' || c === 'activo') return Boolean(v);
+  return String(v);
+}
+
+function rowParaLoad(cols, fila, ts) {
+  const row = {};
+  for (const col of cols) {
+    row[col] = valorJsonLoad(col, fila ? fila[col] : null);
+  }
+  row.ts = ts;
+  return row;
+}
+
+async function insertRowsLoadJob(tabla, filas, cols) {
+  const bq = getClient();
+  const table = bq.dataset(DATASET).table(tabla);
+  const tmpFile = path.join(os.tmpdir(), `super-cheap-${tabla}-${Date.now()}-${Math.random().toString(16).slice(2)}.ndjson`);
+  const ts = new Date().toISOString();
+  const body = filas.map((fila) => JSON.stringify(rowParaLoad(cols, fila, ts))).join('\n') + '\n';
+  fs.writeFileSync(tmpFile, body, 'utf8');
+  try {
+    const [job] = await table.createLoadJob(tmpFile, {
+      sourceFormat: 'NEWLINE_DELIMITED_JSON',
+      writeDisposition: 'WRITE_APPEND',
+      ignoreUnknownValues: true,
+    });
+    await job.promise();
+  } finally {
+    fs.unlink(tmpFile, () => {});
+  }
+  return { insertados: filas.length, metodo: 'load_job' };
+}
+
 // Inserta filas en una tabla del dataset usando DML INSERT INTO parametrizado.
 //   tabla — nombre de la tabla (validado: [a-z_]+; el caller usa whitelist).
 //   filas — arreglo de objetos cuyas llaves coinciden con las columnas.
@@ -194,8 +246,13 @@ async function insertRows(tabla, filas) {
   const sql = `INSERT INTO \`${DATASET}.${tabla}\` (${columnasSql}) VALUES ${valuesSql.join(', ')}`;
 
   const bq = getClient();
-  await bq.query({ query: sql, params, types, useLegacySql: false });
-  return { insertados: lista.length };
+  try {
+    await bq.query({ query: sql, params, types, useLegacySql: false });
+    return { insertados: lista.length, metodo: 'dml' };
+  } catch (err) {
+    if (!esErrorDmlSinBilling(err)) throw err;
+    return await insertRowsLoadJob(tabla, lista, cols);
+  }
 }
 
 // Actualiza una fila por id usando DML UPDATE parametrizado.
@@ -248,4 +305,10 @@ module.exports = {
   insertRows,
   actualizar,
   softDelete,
+  esErrorDmlSinBilling,
+  _test: {
+    esErrorDmlSinBilling,
+    rowParaLoad,
+    valorJsonLoad,
+  },
 };
