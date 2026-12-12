@@ -167,7 +167,8 @@ async function main() {
     assert.equal(await lineas.count(), 5);
     assert.match(await lineas.nth(0).innerText(), /De acuerdo/);
     assert.match(await lineas.nth(1).innerText(), /Piden de más[\s\S]*sobran 12/);
-    assert.match(await lineas.nth(2).innerText(), /No hace falta[\s\S]*Hay 40 y se vendieron 25/);
+    assert.match(await lineas.nth(2).innerText(), /No hace falta[\s\S]*Hay 40\. Se vendieron 25 en 7 días y \d+ en 15 días: alcanza/);
+    assert.match(await lineas.nth(0).innerText(), /Se vendieron 41 en 7 días y 92 en 15 días/);
     assert.match(await lineas.nth(3).innerText(), /Piden de menos[\s\S]*2 cajas \(16 pz\)[\s\S]*la regla dice 33 pz[\s\S]*faltan 17/);
     assert.match(await lineas.nth(4).innerText(), /No lo encontré/);
     assert.match(await pagina.innerText('#revision-resultado'), /La regla pide y no viene en la lista \(8\)/);

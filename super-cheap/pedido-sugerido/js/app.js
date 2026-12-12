@@ -729,6 +729,10 @@
     return formatoCantidad(r.venta7) + ' en 7 días' + (r.venta15 === null || r.venta15 === undefined ? '' : ' y ' + formatoCantidad(r.venta15) + ' en 15 días');
   }
 
+  function hayTexto(r) {
+    return r.existenciaUsada === null || r.existenciaUsada === undefined ? '' : 'Hay ' + formatoCantidad(r.existenciaUsada) + '. ';
+  }
+
   function explicar(l) {
     const r = l.elegido;
     const pz = (n) => formatoCantidad(n) + ' pz';
@@ -736,14 +740,14 @@
       ? formatoCantidad(l.cantidad) + ' ' + plural(l.cantidad, 'caja', 'cajas') + ' (' + pz(l.piezasPedidas) + ')'
       : pz(l.piezasPedidas);
     switch (l.estado) {
-      case 'de_acuerdo': return 'Piden ' + pedidas + ', lo mismo que dice la regla.';
-      case 'de_mas': return 'Piden ' + pedidas + ' · la regla dice ' + pz(l.regla) + ' · <b>sobran ' + formatoCantidad(l.diferencia) + '</b>';
-      case 'de_menos': return 'Piden ' + pedidas + ' · la regla dice ' + pz(l.regla) + ' · <b>faltan ' + formatoCantidad(-l.diferencia) + '</b>';
+      case 'de_acuerdo': return 'Piden ' + pedidas + ', lo mismo que dice la regla. ' + hayTexto(r) + 'Se vendieron ' + textoVentas(r) + '.';
+      case 'de_mas': return 'Piden ' + pedidas + ' · la regla dice ' + pz(l.regla) + ' · <b>sobran ' + formatoCantidad(l.diferencia) + '</b><br>' + hayTexto(r) + 'Se vendieron ' + textoVentas(r) + '.';
+      case 'de_menos': return 'Piden ' + pedidas + ' · la regla dice ' + pz(l.regla) + ' · <b>faltan ' + formatoCantidad(-l.diferencia) + '</b><br>' + hayTexto(r) + 'Se vendieron ' + textoVentas(r) + '.';
       case 'no_hace_falta':
         return (l.piezasPedidas !== null ? 'Piden ' + pedidas + '. ' : '') + (r.motivo === 'sin_venta'
-          ? 'No se vendió en la semana' + (r.venta15 ? ' (' + formatoCantidad(r.venta15) + ' en 15 días)' : '') + ': la regla no pide.'
-          : 'Hay ' + formatoCantidad(r.existenciaUsada) + ' y se vendieron ' + textoVentas(r) + ': alcanza.');
-      case 'sin_cantidad': return 'No trae cantidad. La regla dice <b>' + pz(l.regla) + '</b>.';
+          ? hayTexto(r) + 'Se vendieron ' + textoVentas(r) + '. Sin venta en la semana: la regla no pide.'
+          : hayTexto(r) + 'Se vendieron ' + textoVentas(r) + ': alcanza.');
+      case 'sin_cantidad': return 'No trae cantidad. La regla dice <b>' + pz(l.regla) + '</b>. ' + hayTexto(r) + 'Se vendieron ' + textoVentas(r) + '.';
       case 'falta_caja':
         return 'Piden ' + formatoCantidad(l.cantidad) + ' ' + plural(l.cantidad, 'caja', 'cajas') + ', pero no están guardadas las piezas por caja de este artículo. La regla dice <b>'
           + pz(l.regla) + '</b>.';
